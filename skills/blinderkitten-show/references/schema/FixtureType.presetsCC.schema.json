@@ -54,7 +54,13 @@
    }
   },
   "containers": {
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "presets": {
+     "$ref": "FixtureTypePresetManager.schema.json"
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

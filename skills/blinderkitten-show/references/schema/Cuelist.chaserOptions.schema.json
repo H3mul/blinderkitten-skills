@@ -229,7 +229,19 @@
    }
   },
   "containers": {
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "inCurve": {
+     "$ref": "Automation.schema.json"
+    },
+    "outCurve": {
+     "$ref": "Automation.schema.json"
+    },
+    "regenerateChaser": {
+     "$ref": "Cuelist.chaserGenContainer.schema.json"
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

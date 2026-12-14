@@ -336,8 +336,15 @@ def parse_body(c, body, classes):
                     p.setdefault('options', []).append(opt)
     for m in re.finditer(r'(\w+)\s*->\s*(isSavable|isControllableFeedbackOnly|saveValueOnly)\s*=\s*(true|false)\s*;', body):
         c.flags.setdefault(m.group(1), {})[m.group(2)] = (m.group(3) == 'true')
-    for m in re.finditer(r'addChildControllableContainer\s*\(\s*(?:&\s*)?(\w+)', body):
-        c.children.append(m.group(1))
+    for m in re.finditer(r'(?:(\w+)\s*(?:\.|->)\s*)?addChildControllableContainer\s*\(\s*(?:&\s*)?(\w+)', body):
+        if m.group(1):   # curveContainer.addChildControllableContainer(&curve): the child lives in the owner container
+            c.__dict__.setdefault('owned_children', {}).setdefault(m.group(1), []).append(m.group(2))
+        else:
+            c.children.append(m.group(2))
+    for m in re.finditer(r'(\w+)\s*->\s*canBeDisabledByUser\s*=\s*true', body):
+        c.flags.setdefault(m.group(1), {})['optional'] = True
+    for m in re.finditer(r'(\w+)\s*->\s*(?:setEnabled\s*\(\s*false|enabled\s*=\s*false)', body):
+        c.flags.setdefault(m.group(1), {})['disabled'] = True
     m = re.search(r'itemDataType\s*=\s*"([^"]+)"', body)
     if m:
         c.itemDataType = m.group(1)
@@ -371,6 +378,21 @@ def main():
              'factory_defs': {os.path.relpath(k, root): v for k, v in defs.items()}}
     for c in model['classes'].values():
         c['files'] = [os.path.relpath(f, root) for f in c['files']]
+    # guard: every add*Parameter call in a .cpp should have been captured by some class constructor
+    call_rx = re.compile(r'\badd(?:Int|Float|Bool|String|Enum|Target|Point2D|Point3D|Color|File)Parameter\s*\(')
+    captured = collections.Counter()
+    for c in model['classes'].values():
+        for fl in c['files']:
+            if fl.endswith('.cpp'):
+                captured[fl] += len([p for p in c['params'] if p.get('via') != 'new'])
+    unc = {}
+    for p in files:
+        if p.endswith('.cpp') and '/Source/' in p.replace(root, '/Source/', 1) if False else p.endswith('.cpp'):
+            n = len(call_rx.findall(read(p)))
+            rel = os.path.relpath(p, root)
+            if n > captured.get(rel, 0):
+                unc[rel] = n - captured.get(rel, 0)
+    model['uncaptured'] = unc
     with open(out, 'w') as f:
         json.dump(model, f, indent=1, sort_keys=True)
     n = len(model['classes'])

@@ -11,7 +11,7 @@ Input: a manufacturer's DMX chart (mode, channel number, function, value ranges)
 - Sub-ranges on one channel (colour wheel, gobo wheel, mode/macro channels): either
   1. **logical channels**: set `/multipleAttributesChannel=true` on the physical channel and add `logicalChannels` items, each with its own `/channelType`, `/dmxRange` `[lo, hi]` (DMX values) and optional `/physicalRange`; or
   2. keep one channel type and drive it by value (DMX/255 at the middle of the range), naming the slots with `presets` of the fixture type. Simpler, and what shows built by hand usually do.
-- `/defaultValue` (0..1) is the home value, e.g. 0.5 for pan/tilt centre, open-gobo for wheels; `/highlightValue` is the value used by Highlight. DMX value to 0..1 is `v/255` (`v/65535` for 16-bit).
+- `/defaultValue` and `/highlightValue` have an **enable toggle** and start disabled: a value is ignored unless the entry also has `"enabled": true`. `bk.py set` writes that automatically; raw JSON edits must too (`schema FixtureTypeChannel` marks them). `/defaultValue` (0..1) is the home value, e.g. 0.5 for pan/tilt centre, open-gobo for wheels; `/highlightValue` is the value used by Highlight. DMX value to 0..1 is `v/255` (`v/65535` for 16-bit).
 - `/fadeOrSnap` `Snap` for wheels, gobos, macros, shutter; `Fade` for dimmer, colour mixing, pan/tilt.
 - `/physicalRange` `[min, max]` (degrees) only informs the UI for pan/tilt/zoom.
 - Multi-cell fixtures (pixel bars): `/subFixtureID` groups channels into sub-fixtures (0 = the fixture itself); repeat the cell's channels with ids 1..n.
@@ -37,4 +37,4 @@ bk add "$SHOW" "$C/@[3]/logicalChannels" --set /channelType=/color/channelTypes/
 bk get "$SHOW" "$C/@[1]"
 ```
 
-Unverified in the app: that logical-channel ranges render a wheel as expected in the app; load the type and check the channel view. Not in the chart-to-type step: RDM, personality switching, and DMX value tables that need curves (`outCurve`).
+From `Fixture.cpp`: logical channels become the sub-fixture's channels (`/dmxRange` scaled by /255, or /65535 for 16-bit); two channels of the same type in one sub-fixture log an error and the second is dropped, so one channel type per `/subFixtureID`. DMX numbers are recalculated from order and resolution whenever the channel list changes. Unverified in the app: that logical-channel ranges render a wheel as expected in the app; load the type and check the channel view. Not in the chart-to-type step: RDM, personality switching, and DMX value tables that need curves (`outCurve`).

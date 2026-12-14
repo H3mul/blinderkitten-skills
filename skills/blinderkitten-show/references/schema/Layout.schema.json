@@ -473,7 +473,9 @@
        "properties": {
         "value": {
          "type": "number",
-         "default": 0
+         "default": 0,
+         "x-optional": true,
+         "x-default-enabled": true
         }
        }
       }

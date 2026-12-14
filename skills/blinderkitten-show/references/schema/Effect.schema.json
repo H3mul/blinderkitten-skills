@@ -143,7 +143,9 @@
          "x-ref": {
           "to": "interfaces",
           "by": "shortName"
-         }
+         },
+         "x-optional": true,
+         "x-default-enabled": true
         }
        }
       }

@@ -113,7 +113,9 @@
          "minimum": 0,
          "maximum": 1,
          "default": 0,
-         "description": "Default value of the channel"
+         "description": "Default value of the channel",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }
@@ -185,7 +187,9 @@
          "minimum": 0,
          "maximum": 1,
          "default": 0,
-         "description": "Value of the channel during highlight"
+         "description": "Value of the channel during highlight",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }

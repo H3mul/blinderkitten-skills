@@ -237,7 +237,13 @@
    }
   },
   "containers": {
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "curve": {
+     "$ref": "Automation.schema.json"
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

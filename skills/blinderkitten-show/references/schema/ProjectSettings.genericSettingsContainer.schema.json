@@ -108,7 +108,9 @@
          "minimum": 2,
          "maximum": 8,
          "default": 2,
-         "description": "If enabled, creates the entered number of threads to process fixture channels"
+         "description": "If enabled, creates the entered number of threads to process fixture channels",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }

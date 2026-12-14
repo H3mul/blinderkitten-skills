@@ -149,7 +149,9 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "id of the subfixture for this preset"
+         "description": "id of the subfixture for this preset",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }

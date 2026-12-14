@@ -22,4 +22,4 @@ bk add "$SHOW" '2dPlans/@Stage/paths/@"Fixture 5"/selections' --set /targetType=
 bk get "$SHOW" '2dPlans/@Stage/paths/@"Back truss"'
 ```
 
-Unverified in the app: how `Line` orders fixtures relative to `/position`/`/endPosition`; place one and look. `/endPosition` is only used by `Line`/`Rod`.
+From `BKPath.cpp`: `Line` spreads fixtures evenly from `/position` (first fixture in the selection) to `/endPosition` (last); one fixture sits at the midpoint. `Rod` is centred on `/position`, length `/rodSize`, rotated `/rodAngle`; it has no `/endPosition`. `/endPosition` is only used by `Line` and `Bezier`. The Y axis points up: `/fromToY` `[min,max]` puts max at the top of the view. Not checked in the app: rendering.

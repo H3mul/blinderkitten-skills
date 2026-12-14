@@ -193,9 +193,6 @@
     "paletteMaker": {
      "$ref": "Assistant.paletteMakerCC.schema.json"
     },
-    "commandValue": {
-     "$ref": "CommandValueManager.schema.json"
-    },
     "mastersMaker": {
      "$ref": "Assistant.masterMakerCC.schema.json"
     },

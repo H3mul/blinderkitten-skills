@@ -183,7 +183,13 @@
    }
   },
   "containers": {
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "commandValue": {
+     "$ref": "CommandValueManager.schema.json"
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

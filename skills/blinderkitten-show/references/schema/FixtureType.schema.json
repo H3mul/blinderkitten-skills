@@ -260,7 +260,7 @@
      "$ref": "FixtureType.helpContainer.schema.json"
     },
     "presets": {
-     "$ref": "FixtureTypePresetManager.schema.json"
+     "$ref": "FixtureType.presetsCC.schema.json"
     }
    },
    "additionalProperties": false

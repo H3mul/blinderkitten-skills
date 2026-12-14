@@ -178,6 +178,9 @@ class Emitter:
             v['description'] = p['desc']
         if xref:
             v['x-ref'] = xref
+        if flags.get('optional'):
+            v['x-optional'] = True            # has an enable toggle: the entry carries "enabled"
+            v['x-default-enabled'] = not flags.get('disabled', False)
         return {'if': {'properties': {'controlAddress': {'const': '/' + p['short']}}, 'required': ['controlAddress']},
                 'then': {'properties': {'value': v}}}
 
@@ -228,6 +231,19 @@ class Emitter:
             props['parameters'] = {'type': 'array', 'items': {'type': 'object'}}
         # child containers
         containers = {}
+        if member_owner is not None:
+            for a in self.ancestors(cls):
+                for mem in self.m[a].get('owned_children', {}).get(member_owner, []):
+                    mtype = None
+                    for aa in self.ancestors(cls):
+                        if mem in self.m[aa]['members']:
+                            mtype = self.m[aa]['members'][mem]
+                            break
+                    base_t = re.sub(r'<.*', '', mtype or '').split('::')[-1]
+                    short = self.short_of(cls, mem, base_t)
+                    ref = self.member_node(cls, mem, mtype) if short else None
+                    if ref:
+                        containers[short] = {'$ref': ref}
         if member_owner is None:
             for a in self.ancestors(cls):
                 c = self.m[a]
@@ -374,6 +390,7 @@ def main():
     with open(os.path.join(outdir, 'DRIFT.txt'), 'w') as fh:
         fh.write('unclassified id-like parameters (add to overrides.json refs or not_refs):\n' + '\n'.join('  ' + c for c in cand) + '\n')
         fh.write('stale overrides (class gone):\n' + '\n'.join('  ' + c for c in stale) + '\n')
+        fh.write('add*Parameter calls not captured by any constructor model (parameters possibly missing from the schema):\n' + '\n'.join(f'  {k}: {v}' for k, v in sorted(model.get('uncaptured', {}).items())) + '\n')
         fh.write('unresolved container names:\n' + '\n'.join('  ' + u for u in sorted(set(em.unresolved))) + '\n')
     print(len(cand), 'unclassified id-like params,', len(stale), 'stale overrides')
     print(len(em.out), 'schema files;', len(set(em.unresolved)), 'unresolved names')

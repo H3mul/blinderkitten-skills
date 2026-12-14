@@ -2,6 +2,14 @@ unclassified id-like parameters (add to overrides.json refs or not_refs):
 
 stale overrides (class gone):
 
+add*Parameter calls not captured by any constructor model (parameters possibly missing from the schema):
+  Modules/juce_organicui/automation/parameter/ParameterAutomation.cpp: 1
+  Modules/juce_organicui/controllable/ControllableContainer.cpp: 21
+  Modules/juce_organicui/manager/BaseItem.cpp: 1
+  Modules/juce_organicui/parrot/Parrot.cpp: 1
+  Modules/juce_organicui/script/Script.cpp: 10
+  Modules/juce_organicui/settings/GlobalSettings.cpp: 5
+  Source/UI/Encoders.cpp: 1
 unresolved container names:
   nice name of BKPathPreset.pointsManager
   nice name of DMXInterface.thruManager

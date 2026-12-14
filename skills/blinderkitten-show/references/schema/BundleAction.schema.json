@@ -233,7 +233,9 @@
          "type": "number",
          "minimum": 0,
          "default": 0,
-         "description": "Force a fade time"
+         "description": "Force a fade time",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }

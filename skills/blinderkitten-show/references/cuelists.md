@@ -39,4 +39,4 @@ bk refs "$SHOW" --to group
 ```
 
 Check: `bk.py get SHOW 'cuelist/@Main/cues/@#1/commands/@[0]/values/@[0]'`; `lint`; `diff`.
-Unverified in the app: task semantics (what `/targetValue` means per action); read the parameter descriptions with `schema Task`.
+`/targetValue` (from `Task.cpp`): 0..1 for the level/size actions (`htplevel`, `ltplevel`, `flashlevel`, `size`), 0..unbounded for `speed` (bundle speed is capped at 2000), and ignored (hidden) for start/stop/go-type actions. Which action fields apply follows `/targetType`; unused ones are ignored. Cues are re-sorted by `/id` (float) on load, so file order does not matter, but ids must be unique per cuelist.

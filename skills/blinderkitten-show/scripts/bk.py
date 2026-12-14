@@ -143,16 +143,19 @@ def param_set(node, addr, value, spec):
     cur = param_get(node, addr)
     d = spec.get('default')
     same = value == d and (isinstance(value, bool) == isinstance(d, bool))
-    if 'default' in spec and same:
+    if 'default' in spec and same and not spec.get('x-optional'):
         if cur is not None:
             node['parameters'].remove(cur)
         if not node['parameters']:
             del node['parameters']
         return
     if cur is None:
-        node['parameters'].append({'value': value, 'controlAddress': addr})
+        cur = {'value': value, 'controlAddress': addr}
+        node['parameters'].append(cur)
     else:
         cur['value'] = value
+    if spec.get('x-optional'):
+        cur['enabled'] = True   # parameters with an enable toggle are ignored unless "enabled" is true (some start disabled)
 
 
 def effective(node, spec_map):
@@ -356,6 +359,8 @@ def table(sch, snode):
             bits.append('one of ' + json.dumps(spec['enum']))
         if 'default' in spec:
             bits.append(f'default {json.dumps(spec["default"])}')
+        if spec.get('x-optional'):
+            bits.append('has enable toggle (bk.py writes "enabled": true when you set it; starts ' + ('enabled' if spec.get('x-default-enabled', True) else 'DISABLED') + ')')
         if 'minimum' in spec or 'maximum' in spec:
             bits.append(f'range [{spec.get("minimum", "")}..{spec.get("maximum", "")}]')
         lines.append(f'  {addr}: ' + ', '.join(bits) + (f'  -- {spec["description"]}' if spec.get('description') else ''))

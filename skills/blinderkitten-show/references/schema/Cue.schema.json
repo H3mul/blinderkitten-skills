@@ -141,7 +141,9 @@
         "value": {
          "type": "string",
          "default": "",
-         "description": "A new chapter in history of your show"
+         "description": "A new chapter in history of your show",
+         "x-optional": true,
+         "x-default-enabled": false
         }
        }
       }

@@ -652,7 +652,9 @@
          "x-ref": {
           "to": "interfaces",
           "by": "shortName"
-         }
+         },
+         "x-optional": true,
+         "x-default-enabled": true
         }
        }
       }
@@ -740,18 +742,6 @@
    "properties": {
     "conductorInfos": {
      "$ref": "Cuelist.conductorInfos.schema.json"
-    },
-    "inCurve": {
-     "$ref": "Automation.schema.json"
-    },
-    "outCurve": {
-     "$ref": "Automation.schema.json"
-    },
-    "commandValue": {
-     "$ref": "CommandValueManager.schema.json"
-    },
-    "regenerateChaser": {
-     "$ref": "Cuelist.chaserGenContainer.schema.json"
     },
     "timing": {
      "$ref": "CommandTiming.schema.json"
