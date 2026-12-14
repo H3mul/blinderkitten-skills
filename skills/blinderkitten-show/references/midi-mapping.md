@@ -34,4 +34,4 @@ bk add "$SHOW" 'interfaces/@MIDIMIX/feedbacks' --name "LED Col 1 Button 1" --set
 bk get "$SHOW" 'interfaces/@MIDIMIX/mappings/@[1]/actions/@[0]'
 ```
 
-Unverified in the app: the exact `Action` parameter set per type (read `schema VirtualFaderAction`); controller-specific numbers come from the manual.
+The `Action` parameter set depends on its `--type` (see `virtual-controls.md`, `schema VirtualFaderAction`); controller CC numbers come from the controller manual.

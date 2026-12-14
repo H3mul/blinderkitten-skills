@@ -34,4 +34,4 @@ bk set "$SHOW" projectSettings/virtualPlaybacksSettings --set /faderCols=9 --set
 bk refs "$SHOW" --to cuelist
 ```
 
-Unverified in the app: whether a `virtualFaderSlider` container written without the column UI having been opened initialises its page binding (compare with a GUI-made column via `diff`).
+From `VirtualFaderAction.cpp`: the action's parameters depend on its action type: `Page` (0 = current page), `Column`, and `Number` (buttons and rotaries only, not faders) exist for fader/button/rotary actions; page up/down have none; go-to-page has `Target page`. The action type is fixed at creation (`--type`). Unverified in the app: a hand-written column's page binding; compare with a GUI-made column via `bk.py diff`.
