@@ -259,7 +259,13 @@
    }
   },
   "containers": {
-   "type": "object"
+   "type": "object",
+   "properties": {
+    "actions": {
+     "$ref": "ActionManager.schema.json"
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

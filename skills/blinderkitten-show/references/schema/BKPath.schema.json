@@ -905,6 +905,9 @@
    "properties": {
     "selections": {
      "$ref": "CommandSelectionManager.schema.json"
+    },
+    "actions": {
+     "$ref": "ActionManager.schema.json"
     }
    },
    "additionalProperties": false

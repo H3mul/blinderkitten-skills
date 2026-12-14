@@ -153,6 +153,7 @@ class Cls:
         self.itemDataType = None
         self.custom_short = None
         self.flags = {}        # member -> {savable,feedbackOnly}
+        self.ctor_defaults = {}  # ctor parameter -> literal default declared in the header
 
     def to_json(self):
         return {k: (sorted(v) if isinstance(v, set) else v) for k, v in self.__dict__.items()}
@@ -200,6 +201,11 @@ def parse_headers(files, classes):
                 if typ in ('return', 'delete', 'using', 'typedef', 'friend', 'else', 'public', 'private', 'protected'):
                     continue
                 c.members.setdefault(nm, typ.replace('const ', '').replace('static ', '').strip())
+            for cm in re.finditer(r'(?<![\w:])' + re.escape(name) + r'\s*\(([^;{}]*)\)\s*(?:;|\{|:)', body):
+                for ap in split_args(cm.group(1)):
+                    am = re.match(r'.*?(\w+)\s*=\s*(.+)$', ap, re.S)
+                    if am and literal(am.group(2))[1]:
+                        c.ctor_defaults[am.group(1)] = literal(am.group(2))[0]
             gm = re.search(r'getTypeString\(\)\s*const[^{]*\{\s*return\s+([^;]+);', body)
             if gm:
                 lit, ok = literal(gm.group(1))
@@ -233,6 +239,11 @@ def parse_ctors(files, classes):
             c = classes[name]
             c.files.add(p)
             args_text, end = find_call_args(t, m.end())
+            arg_defaults = dict(c.ctor_defaults)
+            for ap in split_args(args_text):
+                am = re.match(r'.*?(\w+)\s*=\s*(.+)$', ap, re.S)
+                if am and literal(am.group(2))[1]:
+                    arg_defaults[am.group(1)] = literal(am.group(2))[0]
             j = end + 1
             # initializer list until '{'
             k = t.find('{', j)
@@ -252,6 +263,8 @@ def parse_ctors(files, classes):
                     nm = mm.group(1)
                     if parts:
                         lit, ok = literal(parts[0])
+                        if not ok and parts[0].strip() in arg_defaults:   # BaseManager(name) with name = "Actions" default
+                            lit, ok = arg_defaults[parts[0].strip()], True
                         if ok and isinstance(lit, str):
                             if nm in c.members:
                                 c.member_nice[nm] = lit

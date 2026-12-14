@@ -234,6 +234,9 @@
   "containers": {
    "type": "object",
    "properties": {
+    "automation": {
+     "$ref": "Automation.schema.json"
+    },
     "commandValue": {
      "$ref": "CommandValueManager.schema.json"
     }

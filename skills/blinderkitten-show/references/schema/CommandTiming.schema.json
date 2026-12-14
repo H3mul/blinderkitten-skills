@@ -341,6 +341,9 @@
   "containers": {
    "type": "object",
    "properties": {
+    "commandTimingFiltered": {
+     "$ref": "CommandTimingFilteredManager.schema.json"
+    },
     "fadeCurve": {
      "$ref": "Automation.schema.json"
     },

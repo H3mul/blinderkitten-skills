@@ -31,17 +31,17 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(run('add', self.f, 'group', '--name', 'A', '--force')[0], 0)
         self.assertEqual(run('add', self.f, 'group', '--name', 'B', '--force')[0], 0)
         items = self.show()['group']['items']
-        self.assertEqual([i['niceName'] for i in items], ['A', 'B'])
-        self.assertNotIn('parameters', items[0])               # id 1 is the default, omitted
-        self.assertEqual(items[1]['parameters'], [{'value': 2, 'controlAddress': '/id'}])
+        self.assertEqual([i['niceName'] for i in items], ['1 - A', '2 - B'])   # niceName convention "<id> - <name>"
+        self.assertEqual(items[0]['parameters'], [{'value': 'A', 'controlAddress': '/name'}])   # id 1 is the default, omitted
+        self.assertIn({'value': 2, 'controlAddress': '/id'}, items[1]['parameters'])
 
     def test_set_default_drops_entry_and_validates(self):
         run('add', self.f, 'cuelist', '--name', 'L', '--force')
         rc, _, err = run('set', self.f, 'cuelist/@L', '--set', '/htpLevel=0.5', '--force')
         self.assertEqual(rc, 0)
-        self.assertEqual(self.show()['cuelist']['items'][0]['parameters'], [{'value': 0.5, 'controlAddress': '/htpLevel'}])
+        self.assertIn({'value': 0.5, 'controlAddress': '/htpLevel'}, self.show()['cuelist']['items'][0]['parameters'])
         run('set', self.f, 'cuelist/@L', '--set', '/htpLevel=1', '--force')   # 1 is the default
-        self.assertNotIn('parameters', self.show()['cuelist']['items'][0])
+        self.assertNotIn('/htpLevel', [p['controlAddress'] for p in self.show()['cuelist']['items'][0]['parameters']])
         rc, _, err = run('set', self.f, 'cuelist/@L', '--set', '/nope=1', '--force')
         self.assertEqual(rc, 2)
         self.assertIn('unknown parameter', err)
@@ -89,7 +89,7 @@ class Refs(unittest.TestCase):
         d = json.load(open(self.f))
         sel = d['cuelist']['items'][0]['containers']['cues']['items'][0]['containers']['commands']['items'][0]['containers']['selections']['items'][0]
         self.assertIn({'value': 2, 'controlAddress': '/id'}, sel['parameters'])
-        self.assertEqual(d['fixture']['items'][0]['parameters'], [{'value': '/bar4', 'controlAddress': '/fixtureType'}])
+        self.assertIn({'value': '/bar4', 'controlAddress': '/fixtureType'}, d['fixture']['items'][0]['parameters'])
         self.assertEqual(run('lint', self.f)[0], 0)
 
     def test_dangling_blocks_delete(self):
@@ -109,7 +109,7 @@ class Refs(unittest.TestCase):
     def test_rename_rewrites_path_refs(self):
         self.assertEqual(run('rename', self.f, 'fixtureType/@Bar 4', 'Wash Bar', '--force')[0], 0)
         d = json.load(open(self.f))
-        self.assertEqual(d['fixture']['items'][0]['parameters'], [{'value': '/washBar', 'controlAddress': '/fixtureType'}])
+        self.assertIn({'value': '/washBar', 'controlAddress': '/fixtureType'}, d['fixture']['items'][0]['parameters'])
         self.assertEqual(bk.dangling(d, bk.Schema()), [])
 
 

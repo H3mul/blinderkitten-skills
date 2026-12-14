@@ -215,7 +215,7 @@ class Emitter:
         sch = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
                'title': title or cls, 'type': 'object', 'properties': props, 'additionalProperties': False,
                'x-source': sorted({f for a in self.ancestors(cls) for f in self.m[a]['files'] if f.endswith('.cpp')})[:2]}
-        xt = self.type_of(cls)
+        xt = self.type_of(cls) if member_owner is None else None
         if xt:
             sch['x-type'] = xt
         if params:

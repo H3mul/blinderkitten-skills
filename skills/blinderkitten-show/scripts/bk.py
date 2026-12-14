@@ -11,6 +11,7 @@ Commands (every mutating command writes only if lint of the touched file passes;
   summary SHOW                          managers, item counts, ids and names
   find SHOW MANAGER [--name S] [--id N] items of a root manager, brief
   get SHOW PATH [--raw]                 node parameters with defaults filled in, children
+  tree CLASS [--depth N]                container/item structure under a class, with parameter counts
   schema (CLASS | SHOW PATH) [--json]   compact schema of a class or of the node at PATH
   add SHOW PATH [--name N] [--type T] [--set /addr=value ...]   new item in the manager at PATH
   set SHOW PATH --set /addr=value ...   change parameters (default-valued entries are dropped)
@@ -162,6 +163,14 @@ def effective(node, spec_map):
     return vals
 
 
+def name_matches(item, name):
+    """niceName ("3 - Master") or the plain /name parameter ("Master") both address an item."""
+    if item.get('niceName') == name:
+        return True
+    p = param_get(item, '/name')
+    return bool(p and p.get('value') == name)
+
+
 def item_id(item, sch=None, iref=None):
     """/id of an item. Omitted /id means its default (1), but only for classes that have an /id parameter."""
     p = param_get(item, '/id')
@@ -193,7 +202,7 @@ def select_item(items, sel, where, idf=item_id):
         if v >= len(items):
             raise BKError(f'{where}: index {v} out of range (0..{len(items) - 1})')
         return items[v]
-    hits = [i for i in items if (i.get('niceName') == v if kind == 'name' else idf(i) == v)]
+    hits = [i for i in items if (name_matches(i, v) if kind == 'name' else idf(i) == v)]
     if not hits:
         have = [i.get('niceName') for i in items][:15]
         raise BKError(f'{where}: no item with {kind} {v!r}; have {have}')
@@ -249,7 +258,7 @@ def resolve_refs(show, v, spec=None):
         if m:
             mgr, name = m.group(1), m.group(2).strip('"')
             items = show.data.get(mgr, {}).get('items', [])
-            hits = [i for i in items if i.get('niceName') == name]
+            hits = [i for i in items if name_matches(i, name)]
             if len(hits) != 1:
                 raise BKError(f'@{mgr}:{name}: {len(hits)} matches in {mgr} (have {[i.get("niceName") for i in items][:12]})')
             if spec and spec.get('x-ref', {}).get('by') == 'shortName':
@@ -362,11 +371,39 @@ def cmd_schema(a, sch):
         name = a.show_or_class if a.show_or_class.endswith('.schema.json') else a.show_or_class + '.schema.json'
         snode = sch.resolve({'$ref': name})
         if 'allOf' in snode and 'parameters' not in snode['properties']:
-            print(f'# {snode["title"]}; types: {snode["properties"]["type"]["enum"]}')
+            by = collections.defaultdict(list)
             for br in snode['allOf']:
-                print(f'  type "{br["if"]["properties"]["type"]["const"]}" -> {br["then"]["$ref"].replace(".schema.json", "")}')
+                by[br['then']['$ref'].replace('.schema.json', '')].append(br['if']['properties']['type']['const'])
+            print(f'# {snode["title"]}: {len(snode["allOf"])} types; use `schema <Class>` for parameters')
+            for cls, types in sorted(by.items()):
+                print(f'  {cls}: ' + ', '.join(f'"{t}"' for t in types))
             return
     print(json.dumps(snode, indent=1) if a.json else table(sch, snode))
+
+
+def cmd_tree(a, sch):
+    seen = set()
+
+    def rec(ref, key, depth, indent):
+        node = sch.resolve(ref)
+        if 'allOf' in node and 'parameters' not in node['properties']:
+            print(f'{indent}{key}: {node["title"]}')
+            return
+        n = len(sch.params(node))
+        tag = f' [{n} params]' if n else ''
+        print(f'{indent}{key} {node.get("title")}{tag}' + ('  type="%s"' % node['x-type'] if node.get('x-type') else ''))
+        if depth == 0 or node['$id'] in seen:
+            if node['$id'] in seen:
+                print(f'{indent}  (seen above)')
+            return
+        seen.add(node['$id'])
+        for k, v in sorted(sch.children(node).items()):
+            rec(v, k + ':', depth - 1, indent + '  ')
+        it = sch.item_ref(node)
+        if it:
+            rec(it, 'items:', depth - 1, indent + '  ')
+
+    rec({'$ref': a.name if a.name.endswith('.schema.json') else a.name + '.schema.json'}, '', a.depth, '')
 
 
 def new_item(sch, iref, name, typ, sets, show, inst_mgr):
@@ -390,6 +427,10 @@ def new_item(sch, iref, name, typ, sets, show, inst_mgr):
         if specs['/id'].get('type') == 'number':
             nxt = float(nxt)
         param_set(item, '/id', nxt, specs['/id'])
+    if name and '/name' in specs and '/id' in specs:
+        # convention of Cuelist/Preset/Group/Fixture...: /name holds the plain name, niceName is "<id> - <name>"
+        param_set(item, '/name', name, specs['/name'])
+        item['niceName'] = f'{int(item_id(item, sch, iref)) if float(item_id(item, sch, iref)).is_integer() else item_id(item, sch, iref)} - {name}'
     return item
 
 
@@ -640,6 +681,11 @@ def cmd_rename(a, sch):
                     param_set(r['inst'], r['addr'], '/'.join(parts), r['spec'])
                     changed += 1
     inst['niceName'] = a.newname
+    specs = sch.params(snode)
+    if '/name' in specs and '/id' in specs:
+        param_set(inst, '/name', a.newname, specs['/name'])
+        i = item_id(inst, sch, {'$ref': snode['$id'].replace(BASE, '')})
+        inst['niceName'] = f'{i} - {a.newname}'
     finish(a, show, sch, f'renamed {old_name!r} -> {a.newname!r}, {changed} path reference(s) rewritten (short name {old_short} -> {new_short})')
 
 
@@ -682,6 +728,7 @@ def main(argv=None):
     p = sp.add_parser('find'); p.add_argument('show'); p.add_argument('manager'); p.add_argument('--name'); p.add_argument('--id'); p.set_defaults(f=cmd_find)
     p = sp.add_parser('get'); p.add_argument('show'); p.add_argument('path'); p.add_argument('--raw', action='store_true'); p.set_defaults(f=cmd_get)
     p = sp.add_parser('schema'); p.add_argument('show_or_class'); p.add_argument('path', nargs='?'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_schema)
+    p = sp.add_parser('tree'); p.add_argument('name', help='class, e.g. Cuelist, or a root manager class'); p.add_argument('--depth', type=int, default=4); p.set_defaults(f=cmd_tree)
     p = sp.add_parser('add'); p.add_argument('show'); p.add_argument('path'); p.add_argument('--name'); p.add_argument('--type'); mut(p); p.set_defaults(f=cmd_add)
     p = sp.add_parser('set'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_set)
     p = sp.add_parser('del'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_del)
