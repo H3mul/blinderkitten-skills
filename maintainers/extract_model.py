@@ -121,6 +121,9 @@ def literal(expr):
     """Best-effort literal value of a C++ expression; returns (value, ok)."""
     e = expr.strip()
     e = re.sub(r'^\(\s*(?:float|int|double|bool)\s*\)', '', e).strip()
+    m = re.fullmatch(r'\w+(?:\.|->)getProperty\(\s*"[^"]*"\s*,\s*(.+)\)(?:\s*\.to\w+\(\))?', e)
+    if m:  # params.getProperty("ID", 1): the constructor default when the factory passes nothing
+        return literal(m.group(1))
     m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', e)
     if m:
         return m.group(1), True

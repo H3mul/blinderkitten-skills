@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""bk.py: schema-driven editor for BlinderKitten show files (.olga). Pinned to the schema in ../references/schema.
+
+Paths address nodes: ROOTKEY/segment/segment...
+  plain segment   child container by name        (cues, commands, values ...)
+  @name           item of the current manager by niceName   (@"Main cuelist")
+  @#12            item whose /id is 12                       (@#2.5 for float ids)
+  @[0]            item by index
+
+Commands (every mutating command writes only if lint of the touched file passes; --dry-run shows the diff):
+  summary SHOW                          managers, item counts, ids and names
+  find SHOW MANAGER [--name S] [--id N] items of a root manager, brief
+  get SHOW PATH [--raw]                 node parameters with defaults filled in, children
+  schema (CLASS | SHOW PATH) [--json]   compact schema of a class or of the node at PATH
+  add SHOW PATH [--name N] [--type T] [--set /addr=value ...]   new item in the manager at PATH
+  set SHOW PATH --set /addr=value ...   change parameters (default-valued entries are dropped)
+  del SHOW PATH                         delete an item
+  lint SHOW                             schema validation (if jsonschema is installed) + duplicate ids
+  diff A B                              items added/removed/changed per manager
+
+Values: JSON if it parses (1, 0.5, true, "x", [0,1]) else a plain string. @group:"US-OUT" resolves to that
+group's /id (any root manager key works: @cuelist:Main, @preset:Red).
+"""
+import argparse, collections, copy, json, os, re, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCHEMA_DIR = os.path.join(HERE, '..', 'references', 'schema')
+BASE = 'https://blinderkitten-skills.local/schema/b99/'
+
+
+class BKError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- schema access
+class Schema:
+    def __init__(self, d=SCHEMA_DIR):
+        self.d = d
+        self.cache = {}
+
+    def file(self, name):
+        name = name.replace(BASE, '')
+        if name not in self.cache:
+            p = os.path.join(self.d, name)
+            if not os.path.exists(p):
+                raise BKError(f'unknown schema file {name}')
+            self.cache[name] = json.load(open(p))
+        return self.cache[name]
+
+    def root(self):
+        return self.file('root.schema.json')
+
+    def resolve(self, node):
+        """Follow a {'$ref'} wrapper."""
+        while isinstance(node, dict) and '$ref' in node:
+            node = self.file(node['$ref'])
+        return node
+
+    def concrete(self, node, instance):
+        """Resolve polymorphic wrappers (allOf of if type==X then $ref) using instance['type']."""
+        node = self.resolve(node)
+        if 'properties' in node and 'allOf' in node and 'parameters' not in node['properties']:
+            t = instance.get('type') if isinstance(instance, dict) else None
+            for br in node['allOf']:
+                if br['if']['properties']['type']['const'] == t:
+                    return self.resolve(br['then'])
+            raise BKError(f'{node.get("title")}: unknown type {t!r}; one of {node["properties"]["type"]["enum"]}')
+        return node
+
+    def children(self, node):
+        c = node['properties'].get('containers', {})
+        return {k: v for k, v in c.get('properties', {}).items()}
+
+    def item_ref(self, node):
+        it = node['properties'].get('items')
+        return it['items'] if it and it.get('items') else None
+
+    def params(self, node):
+        """addr -> value schema (with default, enum, ...)"""
+        pa = node['properties'].get('parameters', {}).get('items', {})
+        out = {}
+        for br in pa.get('allOf', []):
+            addr = br['if']['properties']['controlAddress']['const']
+            out[addr] = br['then']['properties']['value']
+        return out
+
+    def known_addrs(self, node):
+        pa = node['properties'].get('parameters', {}).get('items', {})
+        return pa.get('properties', {}).get('controlAddress', {}).get('enum')
+
+
+# ---------------------------------------------------------------- show file
+class Show:
+    def __init__(self, path):
+        self.path = path
+        self.mtime = os.stat(path).st_mtime_ns
+        self.raw = open(path, encoding='utf-8').read()
+        self.data = json.loads(self.raw)
+
+    def save(self, force=False):
+        if os.stat(self.path).st_mtime_ns != self.mtime and not force:
+            raise BKError(f'{self.path} changed on disk since it was read; reload (Olga may have saved). --force to override')
+        if running_olga() and not force:
+            raise BKError('BlinderKitten/Olga appears to be running; it overwrites the file on save. Close it without saving, or --force')
+        shutil.copy2(self.path, self.path + '.bak')
+        text = json.dumps(self.data)
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(self.path)), suffix='.tmp')
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(text)
+        os.replace(tmp, self.path)
+
+
+def running_olga():
+    try:
+        if os.name == 'nt':
+            out = subprocess.run(['tasklist'], capture_output=True, text=True).stdout.lower()
+        else:
+            out = subprocess.run(['ps', '-A', '-o', 'comm='], capture_output=True, text=True).stdout.lower()
+        return 'blinderkitten' in out
+    except Exception:
+        return False
+
+
+def param_get(node, addr):
+    for p in node.get('parameters', []):
+        if p.get('controlAddress') == addr:
+            return p
+    return None
+
+
+def param_set(node, addr, value, spec):
+    """Write value; drop the entry when equal to the schema default."""
+    node.setdefault('parameters', [])
+    cur = param_get(node, addr)
+    d = spec.get('default')
+    same = value == d and (isinstance(value, bool) == isinstance(d, bool))
+    if 'default' in spec and same:
+        if cur is not None:
+            node['parameters'].remove(cur)
+        if not node['parameters']:
+            del node['parameters']
+        return
+    if cur is None:
+        node['parameters'].append({'value': value, 'controlAddress': addr})
+    else:
+        cur['value'] = value
+
+
+def effective(node, spec_map):
+    vals = {}
+    for addr, spec in spec_map.items():
+        p = param_get(node, addr)
+        if p is not None and 'value' in p:
+            vals[addr] = (p['value'], False)
+        elif 'default' in spec:
+            vals[addr] = (spec['default'], True)
+    return vals
+
+
+def item_id(item, sch=None, iref=None):
+    """/id of an item. Omitted /id means its default (1), but only for classes that have an /id parameter."""
+    p = param_get(item, '/id')
+    if p and 'value' in p:
+        return p['value']
+    if sch is None:
+        return None
+    try:
+        specs = sch.params(sch.concrete(iref, item))
+    except BKError:
+        return None
+    return specs['/id'].get('default') if '/id' in specs else None
+
+
+# ---------------------------------------------------------------- navigation
+def parse_selector(seg):
+    s = seg[1:]
+    if s.startswith('#'):
+        return ('id', float(s[1:]) if '.' in s else int(s[1:]))
+    m = re.fullmatch(r'\[(\d+)\]', s)
+    if m:
+        return ('index', int(m.group(1)))
+    return ('name', s.strip('"'))
+
+
+def select_item(items, sel, where, idf=item_id):
+    kind, v = sel
+    if kind == 'index':
+        if v >= len(items):
+            raise BKError(f'{where}: index {v} out of range (0..{len(items) - 1})')
+        return items[v]
+    hits = [i for i in items if (i.get('niceName') == v if kind == 'name' else idf(i) == v)]
+    if not hits:
+        have = [i.get('niceName') for i in items][:15]
+        raise BKError(f'{where}: no item with {kind} {v!r}; have {have}')
+    if len(hits) > 1:
+        raise BKError(f'{where}: {len(hits)} items match {kind} {v!r}; use @[index]')
+    return hits[0]
+
+
+def walk(show, sch, path):
+    """-> (instance node, schema node, parent items list or None, parent manager node)."""
+    segs = [s for s in path.split('/') if s]
+    if not segs:
+        raise BKError('empty path')
+    root_key = segs[0]
+    rprops = sch.root()['properties']
+    if root_key not in rprops:
+        raise BKError(f'unknown root key {root_key!r}; known: {sorted(rprops)}')
+    inst = show.data.setdefault(root_key, {})
+    snode = sch.resolve(rprops[root_key])
+    parent_list, parent_mgr = None, None
+    where = root_key
+    for seg in segs[1:]:
+        if seg.startswith('@'):
+            iref = sch.item_ref(snode)
+            if iref is None:
+                raise BKError(f'{where}: not a manager (no items)')
+            items = inst.get('items', [])
+            item = select_item(items, parse_selector(seg), where, lambda i, r=iref: item_id(i, sch, r))
+            parent_list, parent_mgr = items, inst
+            inst, snode = item, sch.concrete(iref, item)
+        else:
+            ch = sch.children(snode)
+            if seg not in ch:
+                raise BKError(f'{where}: no container {seg!r}; has {sorted(ch)}')
+            inst = inst.setdefault('containers', {}).setdefault(seg, {})
+            snode = sch.resolve(ch[seg])
+            parent_list = None
+        where += '/' + seg
+    return inst, snode, parent_list, parent_mgr
+
+
+# ---------------------------------------------------------------- value coercion / validation
+def parse_value(s):
+    try:
+        return json.loads(s)
+    except ValueError:
+        return s
+
+
+def resolve_refs(show, v):
+    if isinstance(v, str):
+        m = re.fullmatch(r'@(\w+):(.+)', v)
+        if m:
+            mgr, name = m.group(1), m.group(2).strip('"')
+            items = show.data.get(mgr, {}).get('items', [])
+            hits = [i for i in items if i.get('niceName') == name]
+            if len(hits) != 1:
+                raise BKError(f'@{mgr}:{name}: {len(hits)} matches in {mgr} (have {[i.get("niceName") for i in items][:12]})')
+            i = item_id(hits[0])
+            if i is None:
+                raise BKError(f'@{mgr}:{name}: item has no /id')
+            return i
+    return v
+
+
+def check_value(addr, v, spec):
+    t = spec.get('type')
+    ok = {'integer': lambda x: isinstance(x, int) and not isinstance(x, bool),
+          'number': lambda x: isinstance(x, (int, float)) and not isinstance(x, bool),
+          'boolean': lambda x: isinstance(x, bool), 'string': lambda x: isinstance(x, str),
+          'array': lambda x: isinstance(x, list)}.get(t, lambda x: True)
+    if not ok(v):
+        raise BKError(f'{addr}: expected {t}, got {v!r}' + (f' (default {spec["default"]!r})' if 'default' in spec else ''))
+    if 'enum' in spec and v not in spec['enum']:
+        raise BKError(f'{addr}: {v!r} not allowed; one of {spec["enum"]}')
+    if 'minimum' in spec and v < spec['minimum']:
+        raise BKError(f'{addr}: {v} below minimum {spec["minimum"]}')
+    if 'maximum' in spec and v > spec['maximum']:
+        raise BKError(f'{addr}: {v} above maximum {spec["maximum"]}')
+    return float(v) if t == 'number' and isinstance(v, int) else v
+
+
+def apply_sets(show, sch, inst, snode, sets):
+    specs = sch.params(snode)
+    for s in sets or []:
+        if '=' not in s:
+            raise BKError(f'--set expects /addr=value, got {s!r}')
+        addr, raw = s.split('=', 1)
+        if addr not in specs:
+            raise BKError(f'{snode.get("title")}: unknown parameter {addr!r}; known: {sorted(specs)}')
+        v = check_value(addr, resolve_refs(show, parse_value(raw)), specs[addr])
+        param_set(inst, addr, v, specs[addr])
+
+
+# ---------------------------------------------------------------- commands
+def cmd_summary(a, sch):
+    show = Show(a.show)
+    for k, v in show.data.items():
+        if isinstance(v, dict) and 'items' in v:
+            items = v['items']
+            print(f'{k}: {len(items)} items')
+            iref = sch.item_ref(sch.resolve(sch.root()['properties'][k])) if k in sch.root()['properties'] else None
+            for i in items[:a.limit]:
+                print(f'  id={item_id(i, sch, iref) if iref else None} {i.get("niceName")!r} type={i.get("type")}')
+            if len(items) > a.limit:
+                print(f'  ... {len(items) - a.limit} more')
+        else:
+            print(f'{k}: container')
+
+
+def cmd_find(a, sch):
+    show = Show(a.show)
+    items = show.data.get(a.manager, {}).get('items', [])
+    iref = sch.item_ref(sch.resolve(sch.root()['properties'][a.manager]))
+    item_id_ = lambda i: item_id(i, sch, iref)
+    for n, i in enumerate(items):
+        if a.name and a.name.lower() not in str(i.get('niceName')).lower():
+            continue
+        if a.id is not None and item_id_(i) != parse_value(a.id):
+            continue
+        print(f'{a.manager}/@[{n}]  id={item_id_(i)} {i.get("niceName")!r}')
+
+
+def cmd_get(a, sch):
+    show = Show(a.show)
+    inst, snode, _, _ = walk(show, sch, a.path)
+    if a.raw:
+        print(json.dumps(inst, indent=1))
+        return
+    print(f'# {snode.get("title")}  niceName={inst.get("niceName")!r} type={inst.get("type")}')
+    for addr, (v, dflt) in sorted(effective(inst, sch.params(snode)).items()):
+        print(f'{addr} = {json.dumps(v)}' + ('   (default)' if dflt else ''))
+    ch = sch.children(snode)
+    if ch:
+        print('containers:', ', '.join(sorted(ch)))
+    if sch.item_ref(snode) is not None:
+        print(f'items: {len(inst.get("items", []))}')
+
+
+def table(sch, snode):
+    lines = [f'# {snode.get("title")}' + (f'  type="{snode["x-type"]}"' if snode.get('x-type') else '')]
+    for addr, spec in sorted(sch.params(snode).items()):
+        bits = [spec.get('type', '?')]
+        if 'enum' in spec:
+            bits.append('one of ' + json.dumps(spec['enum']))
+        if 'default' in spec:
+            bits.append(f'default {json.dumps(spec["default"])}')
+        if 'minimum' in spec or 'maximum' in spec:
+            bits.append(f'range [{spec.get("minimum", "")}..{spec.get("maximum", "")}]')
+        lines.append(f'  {addr}: ' + ', '.join(bits) + (f'  -- {spec["description"]}' if spec.get('description') else ''))
+    for k, v in sorted(sch.children(snode).items()):
+        lines.append(f'  container {k} -> {v["$ref"].replace(".schema.json", "")}')
+    iref = sch.item_ref(snode)
+    if iref:
+        lines.append(f'  items -> {iref["$ref"].replace(".schema.json", "")}')
+    return '\n'.join(lines)
+
+
+def cmd_schema(a, sch):
+    if a.show_or_class.endswith(('.olga', '.json')) and a.path:
+        show = Show(a.show_or_class)
+        _, snode, _, _ = walk(show, sch, a.path)
+    else:
+        name = a.show_or_class if a.show_or_class.endswith('.schema.json') else a.show_or_class + '.schema.json'
+        snode = sch.resolve({'$ref': name})
+        if 'allOf' in snode and 'parameters' not in snode['properties']:
+            print(f'# {snode["title"]}; types: {snode["properties"]["type"]["enum"]}')
+            for br in snode['allOf']:
+                print(f'  type "{br["if"]["properties"]["type"]["const"]}" -> {br["then"]["$ref"].replace(".schema.json", "")}')
+            return
+    print(json.dumps(snode, indent=1) if a.json else table(sch, snode))
+
+
+def new_item(sch, iref, name, typ, sets, show, inst_mgr):
+    probe = {'type': typ} if typ else {}
+    ref = sch.resolve(iref)
+    if 'allOf' in ref and 'parameters' not in ref['properties'] and not typ:
+        raise BKError(f'{ref["title"]}: --type required, one of {ref["properties"]["type"]["enum"]}')
+    snode = sch.concrete(iref, probe)
+    item = {}
+    if name:
+        item['niceName'] = name
+    xt = snode.get('x-type') or typ
+    if xt:
+        item['type'] = xt
+    apply_sets(show, sch, item, snode, sets)
+    specs = sch.params(snode)
+    if '/id' in specs and not any(s.startswith('/id=') for s in (sets or [])):
+        ids = [item_id(i, sch, iref) for i in inst_mgr.get('items', [])]
+        ids = [i for i in ids if i is not None]
+        nxt = (max(ids) + 1) if ids else 1
+        if specs['/id'].get('type') == 'number':
+            nxt = float(nxt)
+        param_set(item, '/id', nxt, specs['/id'])
+    return item
+
+
+def cmd_add(a, sch):
+    show = Show(a.show)
+    inst, snode, _, _ = walk(show, sch, a.path)
+    iref = sch.item_ref(snode)
+    if iref is None:
+        raise BKError(f'{a.path} is not a manager (no items)')
+    item = new_item(sch, iref, a.name, a.type, a.set, show, inst)
+    inst.setdefault('items', []).append(item)
+    finish(a, show, sch, f'added {item.get("niceName")!r} (id {item_id(item, sch, iref)}) to {a.path}')
+
+
+def cmd_set(a, sch):
+    show = Show(a.show)
+    inst, snode, _, _ = walk(show, sch, a.path)
+    apply_sets(show, sch, inst, snode, a.set)
+    finish(a, show, sch, f'set {len(a.set)} parameter(s) on {a.path}')
+
+
+def cmd_del(a, sch):
+    show = Show(a.show)
+    inst, _, plist, _ = walk(show, sch, a.path)
+    if plist is None:
+        raise BKError('del needs an item path ending in @selector')
+    plist.remove(inst)
+    finish(a, show, sch, f'deleted {a.path} (references to its id are NOT rewritten)')
+
+
+def duplicates(data, sch):
+    """Duplicate /id within any manager, at any depth (only for item classes that have /id)."""
+    out = []
+
+    def rec(inst, snode, where):
+        iref = sch.item_ref(snode)
+        if iref is not None and inst.get('items'):
+            ids = collections.Counter()
+            for n, it in enumerate(inst['items']):
+                try:
+                    cs = sch.concrete(iref, it)
+                except BKError:
+                    continue
+                i = item_id(it, sch, iref)
+                if i is not None:
+                    ids[i] += 1
+                for k, ch in sch.children(cs).items():
+                    if k in it.get('containers', {}):
+                        rec(it['containers'][k], sch.resolve(ch), f'{where}/@[{n}]/{k}')
+            out.extend(f'{where}: id {i} used {n} times' for i, n in ids.items() if n > 1)
+        for k, ch in sch.children(snode).items():
+            if k in inst.get('containers', {}):
+                rec(inst['containers'][k], sch.resolve(ch), f'{where}/{k}')
+
+    for k, v in data.items():
+        if k in sch.root()['properties'] and isinstance(v, dict) and '$ref' in sch.root()['properties'][k]:
+            rec(v, sch.resolve(sch.root()['properties'][k]), k)
+    return out
+
+
+def schema_errors(data, sch):
+    try:
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+    except ImportError:
+        return None
+    reg = Registry()
+    for f in os.listdir(sch.d):
+        if f.endswith('.schema.json'):
+            s = sch.file(f)
+            reg = reg.with_resource(s['$id'], Resource.from_contents(s))
+    v = Draft202012Validator(sch.root(), registry=reg)
+    errs = []
+    for e in v.iter_errors(data):
+        path = '/'.join(str(x) for x in e.absolute_path)
+        errs.append(f'{path}: {e.message[:200]}')
+    return errs
+
+
+def lint(data, sch):
+    problems = duplicates(data, sch)
+    se = schema_errors(data, sch)
+    if se is None:
+        print('note: jsonschema not installed, schema validation skipped (pip install jsonschema)', file=sys.stderr)
+    else:
+        problems += se
+    return problems
+
+
+def cmd_lint(a, sch):
+    show = Show(a.show)
+    probs = lint(show.data, sch)
+    for p in probs[:a.limit]:
+        print(p)
+    print(f'{len(probs)} problem(s)')
+    return 1 if probs else 0
+
+
+def finish(a, show, sch, msg):
+    before = set(lint_cache.get(a.show, []))
+    probs = [p for p in lint(show.data, sch) if p not in before]
+    if probs:
+        for p in probs[:20]:
+            print('REFUSED:', p, file=sys.stderr)
+        raise BKError(f'{len(probs)} new problem(s); file not written')
+    if a.dry_run:
+        print('dry run:', msg)
+        return
+    show.save(force=a.force)
+    print(msg)
+
+
+lint_cache = {}
+
+
+def summarize_items(v):
+    return {(item_id(i), i.get('niceName'), n): i for n, i in enumerate(v.get('items', []))}
+
+
+def cmd_diff(a, sch):
+    A, B = Show(a.a).data, Show(a.b).data
+    for k in sorted(set(A) | set(B)):
+        va, vb = A.get(k), B.get(k)
+        if va == vb:
+            continue
+        if isinstance(va, dict) and isinstance(vb, dict) and ('items' in va or 'items' in vb):
+            ia, ib = summarize_items(va), summarize_items(vb)
+            for key in sorted(set(ib) - set(ia), key=str):
+                print(f'{k}: + id={key[0]} {key[1]!r}')
+            for key in sorted(set(ia) - set(ib), key=str):
+                print(f'{k}: - id={key[0]} {key[1]!r}')
+            for key in sorted(set(ia) & set(ib), key=str):
+                if ia[key] != ib[key]:
+                    print(f'{k}: ~ id={key[0]} {key[1]!r}')
+        else:
+            print(f'{k}: changed')
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='bk.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest='cmd', required=True)
+
+    def mut(p):
+        p.add_argument('--dry-run', action='store_true')
+        p.add_argument('--force', action='store_true')
+        p.add_argument('--set', action='append', default=[], metavar='/addr=value')
+
+    p = sp.add_parser('summary'); p.add_argument('show'); p.add_argument('--limit', type=int, default=12); p.set_defaults(f=cmd_summary)
+    p = sp.add_parser('find'); p.add_argument('show'); p.add_argument('manager'); p.add_argument('--name'); p.add_argument('--id'); p.set_defaults(f=cmd_find)
+    p = sp.add_parser('get'); p.add_argument('show'); p.add_argument('path'); p.add_argument('--raw', action='store_true'); p.set_defaults(f=cmd_get)
+    p = sp.add_parser('schema'); p.add_argument('show_or_class'); p.add_argument('path', nargs='?'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_schema)
+    p = sp.add_parser('add'); p.add_argument('show'); p.add_argument('path'); p.add_argument('--name'); p.add_argument('--type'); mut(p); p.set_defaults(f=cmd_add)
+    p = sp.add_parser('set'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_set)
+    p = sp.add_parser('del'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_del)
+    p = sp.add_parser('lint'); p.add_argument('show'); p.add_argument('--limit', type=int, default=40); p.set_defaults(f=cmd_lint)
+    p = sp.add_parser('diff'); p.add_argument('a'); p.add_argument('b'); p.set_defaults(f=cmd_diff)
+    a = ap.parse_args(argv)
+    sch = Schema()
+    try:
+        if getattr(a, 'show', None) and a.cmd in ('add', 'set', 'del'):
+            lint_cache[a.show] = lint(Show(a.show).data, sch)
+        return a.f(a, sch) or 0
+    except BKError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

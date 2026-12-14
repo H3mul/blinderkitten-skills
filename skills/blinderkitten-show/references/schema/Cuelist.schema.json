@@ -278,6 +278,7 @@
         "value": {
          "type": "integer",
          "minimum": 1,
+         "default": 1,
          "description": "Id of this Cuelist"
         }
        }
@@ -774,5 +775,6 @@
  "x-source": [
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
- ]
+ ],
+ "x-type": "Cuelist"
 }

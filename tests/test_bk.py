@@ -1,0 +1,85 @@
+"""Run: python3 -m unittest discover -s tests   (BK_CHECKOUT=/path/to/BlinderKitten-tag enables the corpus test)"""
+import json, os, sys, tempfile, unittest, io, contextlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILL = os.path.join(ROOT, 'skills', 'blinderkitten-show')
+sys.path.insert(0, os.path.join(SKILL, 'scripts'))
+import bk  # noqa: E402
+
+
+def run(*argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = bk.main(list(argv))
+    return rc, out.getvalue(), err.getvalue()
+
+
+class Synthetic(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.f = os.path.join(self.d, 's.olga')
+        json.dump({}, open(self.f, 'w'))
+        os.environ.pop('BK_TEST', None)
+
+    def show(self):
+        return json.load(open(self.f))
+
+    def test_stamp(self):
+        self.assertIn('tag: 1.0.1b99', open(os.path.join(SKILL, 'references/schema/STAMP')).read())
+
+    def test_add_ids_and_defaults(self):
+        self.assertEqual(run('add', self.f, 'group', '--name', 'A', '--force')[0], 0)
+        self.assertEqual(run('add', self.f, 'group', '--name', 'B', '--force')[0], 0)
+        items = self.show()['group']['items']
+        self.assertEqual([i['niceName'] for i in items], ['A', 'B'])
+        self.assertNotIn('parameters', items[0])               # id 1 is the default, omitted
+        self.assertEqual(items[1]['parameters'], [{'value': 2, 'controlAddress': '/id'}])
+
+    def test_set_default_drops_entry_and_validates(self):
+        run('add', self.f, 'cuelist', '--name', 'L', '--force')
+        rc, _, err = run('set', self.f, 'cuelist/@L', '--set', '/htpLevel=0.5', '--force')
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.show()['cuelist']['items'][0]['parameters'], [{'value': 0.5, 'controlAddress': '/htpLevel'}])
+        run('set', self.f, 'cuelist/@L', '--set', '/htpLevel=1', '--force')   # 1 is the default
+        self.assertNotIn('parameters', self.show()['cuelist']['items'][0])
+        rc, _, err = run('set', self.f, 'cuelist/@L', '--set', '/nope=1', '--force')
+        self.assertEqual(rc, 2)
+        self.assertIn('unknown parameter', err)
+
+    def test_enum_and_ref(self):
+        run('add', self.f, 'group', '--name', 'US-OUT', '--force')
+        run('add', self.f, 'cuelist', '--name', 'L', '--force')
+        run('add', self.f, 'cuelist/@L/cues', '--force')
+        rc, _, err = run('set', self.f, 'cuelist/@L/cues/@#1', '--set', '/autoFollow=Nope', '--force')
+        self.assertEqual(rc, 2)
+        self.assertIn('Immediate', err)
+        rc, _, _ = run('set', self.f, 'cuelist/@L/cues/@#1', '--set', '/autoFollow=Immediate', '--force')
+        self.assertEqual(rc, 0)
+
+    def test_duplicate_id_refused_and_file_unchanged(self):
+        run('add', self.f, 'group', '--name', 'A', '--force')
+        before = open(self.f).read()
+        rc, _, err = run('add', self.f, 'group', '--name', 'B', '--set', '/id=1', '--force')
+        self.assertEqual(rc, 2)
+        self.assertEqual(open(self.f).read(), before)
+
+    def test_stale_write_refused(self):
+        run('add', self.f, 'group', '--name', 'A', '--force')
+        show = bk.Show(self.f)
+        os.utime(self.f, ns=(1, 1))
+        with self.assertRaises(bk.BKError):
+            show.save()
+
+
+@unittest.skipUnless(os.environ.get('BK_CHECKOUT'), 'set BK_CHECKOUT to a b99 checkout')
+class Corpus(unittest.TestCase):
+    def test_upstream_shows_validate(self):
+        co = os.environ['BK_CHECKOUT']
+        for rel in ('Ressources/newFileContent.olga', 'SharedData/captureStudent.olga'):
+            data = json.load(open(os.path.join(co, rel)))
+            errs = bk.schema_errors(data, bk.Schema())
+            self.assertEqual(errs, [], rel)
+
+
+if __name__ == '__main__':
+    unittest.main()

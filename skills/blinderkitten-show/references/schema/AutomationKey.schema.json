@@ -257,5 +257,6 @@
  "x-source": [
   "Modules/juce_organicui/automation/AutomationKey.cpp",
   "Modules/juce_organicui/controllable/ControllableContainer.cpp"
- ]
+ ],
+ "x-type": "Key"
 }

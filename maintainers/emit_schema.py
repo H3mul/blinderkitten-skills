@@ -48,6 +48,19 @@ class Emitter:
             self.ancestors(b, seen)
         return seen
 
+    def type_of(self, cls):
+        """Value of the item's "type" key when saved (best effort)."""
+        for a in self.ancestors(cls):
+            ts = self.m[a]['type_string']
+            if ts and not ts.startswith('$'):
+                return ts
+            if ts:
+                for b in self.ancestors(cls):
+                    if self.m[b]['itemDataType']:
+                        return self.m[b]['itemDataType']
+                return cls
+        return None
+
     def nice_of(self, cls):
         for a in self.ancestors(cls):
             if self.m[a]['nice']:
@@ -137,6 +150,9 @@ class Emitter:
         sch = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
                'title': title or cls, 'type': 'object', 'properties': props, 'additionalProperties': False,
                'x-source': sorted({f for a in self.ancestors(cls) for f in self.m[a]['files'] if f.endswith('.cpp')})[:2]}
+        xt = self.type_of(cls)
+        if xt:
+            sch['x-type'] = xt
         if params:
             addrs = sorted(params)
             props['parameters'] = {'type': 'array', 'items': {

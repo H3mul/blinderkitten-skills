@@ -266,5 +266,6 @@
  "x-source": [
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
- ]
+ ],
+ "x-type": "BaseItem"
 }
