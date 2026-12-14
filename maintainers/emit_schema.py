@@ -347,9 +347,18 @@ def main():
         short = em.m[mgr]['custom_short'] or to_short_name(nice or mgr)
         fname = em.node(mgr, f'{mgr}.schema.json')
         props[short] = {'$ref': fname}
+    # projectSettings: containers BKEngine attaches to ProjectSettings (their params are added through the member containers)
+    ps_props = {}
+    for mem in re.findall(r'ProjectSettings::getInstance\(\)->addChildControllableContainer\(\s*&(\w+)\s*\)', src):
+        nice = em.m['BKEngine']['member_nice'].get(mem)
+        if not nice:
+            em.unresolved.append(f'nice name of ProjectSettings member {mem}')
+            continue
+        fname = em.node('BKEngine', f'ProjectSettings.{mem}.schema.json', member_owner=mem, title=f'ProjectSettings: {nice}')
+        ps_props[to_short_name(nice)] = {'$ref': fname}
     root = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + 'root.schema.json',
             'title': 'BlinderKitten show file (.olga)', 'type': 'object',
-            'properties': {'metaData': {'type': 'object'}, 'projectSettings': {'type': 'object'}, 'layout': {'type': 'object'},
+            'properties': {'metaData': {'type': 'object'}, 'projectSettings': {'type': 'object', 'properties': {'containers': {'type': 'object', 'properties': ps_props, 'additionalProperties': True}}}, 'layout': {'type': 'object'},
                            'dashboardManager': {'type': 'object'}, 'parrots': {'type': 'object'}, **props},
             'additionalProperties': False}
     em.out['root.schema.json'] = root

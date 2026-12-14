@@ -30,6 +30,15 @@
   "TapTempoMultiple:/firstID": "meaning depends on the action type",
   "TapTempoMultiple:/lastID": "meaning depends on the action type"
  },
- "refs": {},
+ "refs": {
+  "BKEngine:/defaultPresetID": {
+   "to": "preset",
+   "by": "id"
+  },
+  "BKEngine:/conductorID": {
+   "to": "cuelist",
+   "by": "id"
+  }
+ },
  "_doc_keys": "refs/not_refs keys are 'Class:/address'. refs value = x-ref object (or {} to suppress); not_refs value = reason. Both are checked for staleness on every build."
 }

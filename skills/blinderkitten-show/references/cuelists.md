@@ -1,0 +1,42 @@
+# Cuelists, cues, commands, tasks
+
+```
+cuelist/@L
+  cues/@#1                     Cue (/id is a float, unique per cuelist)
+    commands/@[0]              Command = WHAT to change
+      selections/@[n]          WHO: targetType Fixture|Group, /id (+ /thru /lastID)
+      values/@[n]              VALUE: /channelType + /value, or /valueType Preset + /idFrom
+      timing                   fade/delay for this command (timingType enum)
+    tasks / tasksOff           Task items run when the cue starts / is left (set another cuelist, effect, carousel...)
+    timing                     the cue's own htp/ltp fade and delay
+```
+
+BlinderKitten records **commands, not DMX snapshots**: a cue says "group FOH, channel type intensity = 0.8". Tracking (`/tracking` on the cuelist: `None`, `Cuelist order`, `Call order`) decides whether values persist into later cues.
+
+Facts to respect:
+- `/valueType` is an enum with no default: always set it (`Raw Values`, `Preset`, `Release`). `Release` clears the channel. Raw: `/channelType` path (`/dimmer/channelTypes/intensity`; the family and type must exist in `channelFamilies`) and `/value` 0..1 (0 is omitted by design). Preset: `/idFrom` (and `/idTo` with `/thru`) is a preset id; `--set /idFrom=@preset:Red` resolves the name.
+- A selection's `/id` is a fixture id or group id depending on `/targetType`; `lint` checks it against the right manager.
+- Cue order is the order of `items`; keep it sorted by `/id`. Appending with `add` and a manual `/id` does not reorder.
+- `--name` on a cue sets only `niceName`; cues have no `/name`.
+- Chaser, timecode, conductor and move-in-black are separate containers (`bk.py tree Cuelist`); take their parameters from `schema`.
+- Cuelist level masters (`/htpLevel`, `/ltpLevel`, `/flashLevel`) are what virtual faders drive; a stored `/htpLevel` is a saved fader position.
+
+```bash test
+bk add "$SHOW" fixtureType --name Par
+for n in 1 2 3 4; do bk add "$SHOW" fixture --name "Par $n" --set '/fixtureType=@fixtureType:Par'; done
+bk add "$SHOW" group --name FOH
+bk add "$SHOW" 'group/@FOH/selections' --set /targetType=Fixture --set /id=1 --set /thru=true --set /lastID=4
+bk add "$SHOW" preset --name Red --set "/type=Same Channels type"
+bk add "$SHOW" cuelist --name Main --set /tracking=None
+bk add "$SHOW" 'cuelist/@Main/cues' --set /id=1 --name Verse
+bk add "$SHOW" 'cuelist/@Main/cues/@#1/commands'
+bk add "$SHOW" 'cuelist/@Main/cues/@#1/commands/@[0]/selections' --set /targetType=Group --set /id=@group:FOH
+bk add "$SHOW" 'cuelist/@Main/cues/@#1/commands/@[0]/values' --set "/valueType=Raw Values" --set /channelType=/dimmer/channelTypes/intensity --set /value=0.8
+bk add "$SHOW" 'cuelist/@Main/cues/@#1/commands/@[0]/values' --set /valueType=Preset --set /idFrom=@preset:Red
+bk add "$SHOW" 'cuelist/@Main/cues' --set /id=2 --name Chorus
+bk add "$SHOW" 'cuelist/@Main/cues/@#2/tasks' --set /targetType=Cuelist --set /targetID=@cuelist:Main --set /cuelistAction=HTP\ Level --set /targetValue=0.5
+bk refs "$SHOW" --to group
+```
+
+Check: `bk.py get SHOW 'cuelist/@Main/cues/@#1/commands/@[0]/values/@[0]'`; `lint`; `diff`.
+Unverified in the app: task semantics (what `/targetValue` means per action); read the parameter descriptions with `schema Task`.

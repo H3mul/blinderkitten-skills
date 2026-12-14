@@ -254,7 +254,7 @@ def parse_value(s):
         return s
 
 
-def resolve_refs(show, v, spec=None):
+def resolve_refs(show, v, spec=None, sch=None):
     if isinstance(v, str):
         m = re.fullmatch(r'@(\w+):(.+)', v)
         if m:
@@ -265,7 +265,8 @@ def resolve_refs(show, v, spec=None):
                 raise BKError(f'@{mgr}:{name}: {len(hits)} matches in {mgr} (have {[i.get("niceName") for i in items][:12]})')
             if spec and spec.get('x-ref', {}).get('by') == 'shortName':
                 return '/' + to_short_name(name)
-            i = item_id(hits[0])
+            iref = root_items(show.data, sch, mgr)[0] if sch else None
+            i = item_id(hits[0], sch, iref)
             if i is None:
                 raise BKError(f'@{mgr}:{name}: item has no /id (path-referenced items use the target parameter form /shortName)')
             return i
@@ -297,7 +298,7 @@ def apply_sets(show, sch, inst, snode, sets):
         addr, raw = s.split('=', 1)
         if addr not in specs:
             raise BKError(f'{snode.get("title")}: unknown parameter {addr!r}; known: {sorted(specs)}')
-        v = check_value(addr, resolve_refs(show, parse_value(raw), specs[addr]), specs[addr])
+        v = check_value(addr, resolve_refs(show, parse_value(raw), specs[addr], sch), specs[addr])
         param_set(inst, addr, v, specs[addr])
 
 
@@ -417,7 +418,7 @@ def new_item(sch, iref, name, typ, sets, show, inst_mgr):
     item = {}
     if name:
         item['niceName'] = name
-    xt = snode.get('x-type') or typ
+    xt = typ or snode.get('x-type')   # polymorphic managers (interfaces, actions): the requested type string is what is stored
     if xt:
         item['type'] = xt
     apply_sets(show, sch, item, snode, sets)
@@ -530,6 +531,11 @@ def walk_nodes(data, sch):
     for k, ref in sch.root()['properties'].items():
         if '$ref' in ref and isinstance(data.get(k), dict):
             yield from rec(data[k], sch.resolve(ref), k)
+    ps = sch.root()['properties'].get('projectSettings', {}).get('properties', {}).get('containers', {}).get('properties', {})
+    for k, ref in ps.items():
+        c = data.get('projectSettings', {}).get('containers', {}).get(k)
+        if isinstance(c, dict):
+            yield from rec(c, sch.resolve(ref), f'projectSettings/{k}')
 
 
 def iter_refs(data, sch):
