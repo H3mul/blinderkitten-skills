@@ -132,7 +132,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "output interface"
+         "description": "output interface",
+         "x-ref": {
+          "to": "interfaces",
+          "by": "shortName"
+         }
         }
        }
       }

@@ -88,7 +88,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Fixture used for ascii import/export"
+         "description": "Fixture used for ascii import/export",
+         "x-ref": {
+          "to": "fixtureType",
+          "by": "shortName"
+         }
         }
        }
       }

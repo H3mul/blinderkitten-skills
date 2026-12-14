@@ -1,0 +1,15 @@
+unclassified id-like parameters (add to overrides.json refs or not_refs):
+
+stale overrides (class gone):
+
+unresolved container names:
+  nice name of BKPath.actionManager
+  nice name of BKPathPreset.pointsManager
+  nice name of CarouselStep.curve
+  nice name of CommandTiming.filteredManager
+  nice name of DMXInterface.thruManager
+  nice name of DMXMapping.actionManager
+  nice name of MIDIMapping.actionManager
+  nice name of OSCInterface.outputManager
+  nice name of OSCInterface.receiveCC
+  nice name of OSCMapping.actionManager

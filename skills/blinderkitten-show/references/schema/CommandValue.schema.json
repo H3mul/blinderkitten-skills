@@ -135,7 +135,14 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the preset for the first element"
+         "description": "ID of the preset for the first element",
+         "x-ref": {
+          "switch": "/valueType",
+          "map": {
+           "Preset": "preset"
+          },
+          "by": "id"
+         }
         }
        }
       }
@@ -157,7 +164,14 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the preset for the last element"
+         "description": "ID of the preset for the last element",
+         "x-ref": {
+          "switch": "/valueType",
+          "map": {
+           "Preset": "preset"
+          },
+          "by": "id"
+         }
         }
        }
       }

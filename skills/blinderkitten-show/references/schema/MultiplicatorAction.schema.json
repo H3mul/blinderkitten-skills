@@ -150,7 +150,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Target multiplicator"
+         "description": "Target multiplicator",
+         "x-ref": {
+          "to": "multiplicators",
+          "by": "shortName"
+         }
         }
        }
       }

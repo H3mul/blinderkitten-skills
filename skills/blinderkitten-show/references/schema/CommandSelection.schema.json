@@ -325,7 +325,15 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the first element"
+         "description": "ID of the first element",
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Fixture": "fixture",
+           "Group": "group"
+          },
+          "by": "id"
+         }
         }
        }
       }
@@ -347,7 +355,15 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the last element (only if thru checked)"
+         "description": "ID of the last element (only if thru checked)",
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Fixture": "fixture",
+           "Group": "group"
+          },
+          "by": "id"
+         }
         }
        }
       }
@@ -369,7 +385,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id ot desired layout"
+         "description": "Id ot desired layout",
+         "x-ref": {
+          "to": "2dPlans",
+          "by": "id"
+         }
         }
        }
       }

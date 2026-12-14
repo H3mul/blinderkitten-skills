@@ -138,7 +138,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "select an interface you want to use as midi clock input"
+         "description": "select an interface you want to use as midi clock input",
+         "x-ref": {
+          "to": "interfaces",
+          "by": "shortName"
+         }
         }
        }
       }

@@ -142,7 +142,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target Carousel"
+         "description": "Id oth the target Carousel",
+         "x-ref": {
+          "to": "carousel",
+          "by": "id"
+         }
         }
        }
       }

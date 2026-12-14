@@ -143,7 +143,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target effect"
+         "description": "Id oth the target effect",
+         "x-ref": {
+          "to": "effect",
+          "by": "id"
+         }
         }
        }
       }

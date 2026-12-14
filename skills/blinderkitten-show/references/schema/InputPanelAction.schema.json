@@ -180,7 +180,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id of target fixture"
+         "description": "Id of target fixture",
+         "x-ref": {
+          "to": "fixture",
+          "by": "id"
+         }
         }
        }
       }
@@ -201,7 +205,11 @@
         "value": {
          "type": "integer",
          "default": 0,
-         "description": "Id of first fixture"
+         "description": "Id of first fixture",
+         "x-ref": {
+          "to": "fixture",
+          "by": "id"
+         }
         }
        }
       }
@@ -222,7 +230,11 @@
         "value": {
          "type": "integer",
          "default": 0,
-         "description": "Id of last fixture"
+         "description": "Id of last fixture",
+         "x-ref": {
+          "to": "fixture",
+          "by": "id"
+         }
         }
        }
       }
@@ -521,7 +533,17 @@
         "value": {
          "type": "integer",
          "minimum": 0,
-         "default": 0
+         "default": 0,
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Fixture": "fixture",
+           "Group": "group",
+           "Preset": "preset",
+           "Timing Preset": "timingPreset"
+          },
+          "by": "id"
+         }
         }
        }
       }

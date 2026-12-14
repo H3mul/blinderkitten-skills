@@ -151,7 +151,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Type of Fixture"
+         "description": "Type of Fixture",
+         "x-ref": {
+          "to": "fixtureType",
+          "by": "shortName"
+         }
         }
        }
       }
@@ -371,7 +375,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "id of another fixture to use instead of this one"
+         "description": "id of another fixture to use instead of this one",
+         "x-ref": {
+          "to": "fixture",
+          "by": "id"
+         }
         }
        }
       }

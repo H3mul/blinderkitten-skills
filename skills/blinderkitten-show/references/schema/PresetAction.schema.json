@@ -203,7 +203,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id of the new target"
+         "description": "Id of the new target",
+         "x-ref": {
+          "to": "preset",
+          "by": "id"
+         }
         }
        }
       }

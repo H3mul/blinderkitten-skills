@@ -1,8 +1,36 @@
 {
-  "_doc": "Maintainer-reviewed corrections for what static extraction cannot see. Every entry needs a reason; re-check on tag bump.",
-  "open_containers": {
-    "DMXInterface": "child container per DMX device type (artNet, openDMX, ...) is created at runtime by setCurrentDMXDevice",
-    "VirtualFaderCol": "slider container is created by the manager that owns the column, not in the constructor",
-    "Programmer": "container with custom short name 'commandLIne' (upstream spelling) is added outside the constructor"
-  }
+ "_doc": "Maintainer-reviewed corrections for what static extraction cannot see. Every entry needs a reason; re-check on tag bump.",
+ "open_containers": {
+  "DMXInterface": "child container per DMX device type (artNet, openDMX, ...) is created at runtime by setCurrentDMXDevice",
+  "VirtualFaderCol": "slider container is created by the manager that owns the column, not in the constructor",
+  "Programmer": "container with custom short name 'commandLIne' (upstream spelling) is added outside the constructor"
+ },
+ "not_refs": {
+  "Cuelist:/nextCueID": "cue ids are scoped to one cuelist; not checked by lint/renumber",
+  "CuelistAction:/cueID": "cue ids are scoped to one cuelist; not checked by lint/renumber",
+  "VirtualButton:/cueID": "cue ids are scoped to one cuelist; not checked by lint/renumber",
+  "VirtualFaderButton:/cueID": "cue ids are scoped to one cuelist; not checked by lint/renumber",
+  "Assistant:/firstGroupID": "Assistant dialog settings, not show data",
+  "Assistant:/firstID": "Assistant dialog settings, not show data",
+  "Assistant:/firstPresetID": "Assistant dialog settings, not show data",
+  "Assistant:/lastGroupID": "Assistant dialog settings, not show data",
+  "Assistant:/lastPresetID": "Assistant dialog settings, not show data",
+  "Assistant:/mainSequenceID": "Assistant dialog settings, not show data",
+  "Assistant:/paletteID": "Assistant dialog settings, not show data",
+  "Assistant:/poolID": "Assistant dialog settings, not show data",
+  "Assistant:/useAnotherID": "Assistant dialog settings, not show data",
+  "FixtureType:/copyUntilID": "sub-fixture ids inside a fixture type",
+  "FixtureType:/templateID": "sub-fixture ids inside a fixture type",
+  "InputPanelAction:/otherID": "meaning depends on a runtime action type",
+  "Programmer:/paramAID": "meaning depends on a runtime action type",
+  "Programmer:/paramBID": "meaning depends on a runtime action type",
+  "MIDIFeedback:/sourceID": "meaning depends on sourceType (virtual fader/button/encoder ...), a UI control index, not a show object id",
+  "OSCFeedback:/sourceID": "meaning depends on sourceType (virtual fader/button/encoder ...), a UI control index, not a show object id",
+  "SoloPoolAction:/soloPoolID": "solo pools are not a root manager",
+  "SoloPoolAction:/soloPoolIDTo": "solo pools are not a root manager",
+  "TapTempoMultiple:/firstID": "meaning depends on the action type",
+  "TapTempoMultiple:/lastID": "meaning depends on the action type"
+ },
+ "refs": {},
+ "_doc_keys": "refs/not_refs keys are 'Class:/address'. refs value = x-ref object (or {} to suppress); not_refs value = reason. Both are checked for staleness on every build."
 }

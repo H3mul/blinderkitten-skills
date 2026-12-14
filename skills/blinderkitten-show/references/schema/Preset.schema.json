@@ -241,7 +241,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "id of another preset to use instead of this one"
+         "description": "id of another preset to use instead of this one",
+         "x-ref": {
+          "to": "preset",
+          "by": "id"
+         }
         }
        }
       }

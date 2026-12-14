@@ -16,6 +16,9 @@ Commands (every mutating command writes only if lint of the touched file passes;
   set SHOW PATH --set /addr=value ...   change parameters (default-valued entries are dropped)
   del SHOW PATH                         delete an item
   lint SHOW                             schema validation (if jsonschema is installed) + duplicate ids
+  refs SHOW [--to MANAGER]              every id/name reference in the show and what it points at
+  renumber SHOW MANAGER OLD NEW         change an item's /id and rewrite every reference to it
+  rename SHOW PATH NEWNAME              change niceName and rewrite path references (/shortName) to it
   diff A B                              items added/removed/changed per manager
 
 Values: JSON if it parses (1, 0.5, true, "x", [0,1]) else a plain string. @group:"US-OUT" resolves to that
@@ -44,7 +47,8 @@ class Schema:
             p = os.path.join(self.d, name)
             if not os.path.exists(p):
                 raise BKError(f'unknown schema file {name}')
-            self.cache[name] = json.load(open(p))
+            with open(p, encoding='utf-8') as fh:
+                self.cache[name] = json.load(fh)
         return self.cache[name]
 
     def root(self):
@@ -94,7 +98,8 @@ class Show:
     def __init__(self, path):
         self.path = path
         self.mtime = os.stat(path).st_mtime_ns
-        self.raw = open(path, encoding='utf-8').read()
+        with open(path, encoding='utf-8') as fh:
+            self.raw = fh.read()
         self.data = json.loads(self.raw)
 
     def save(self, force=False):
@@ -238,7 +243,7 @@ def parse_value(s):
         return s
 
 
-def resolve_refs(show, v):
+def resolve_refs(show, v, spec=None):
     if isinstance(v, str):
         m = re.fullmatch(r'@(\w+):(.+)', v)
         if m:
@@ -247,9 +252,11 @@ def resolve_refs(show, v):
             hits = [i for i in items if i.get('niceName') == name]
             if len(hits) != 1:
                 raise BKError(f'@{mgr}:{name}: {len(hits)} matches in {mgr} (have {[i.get("niceName") for i in items][:12]})')
+            if spec and spec.get('x-ref', {}).get('by') == 'shortName':
+                return '/' + to_short_name(name)
             i = item_id(hits[0])
             if i is None:
-                raise BKError(f'@{mgr}:{name}: item has no /id')
+                raise BKError(f'@{mgr}:{name}: item has no /id (path-referenced items use the target parameter form /shortName)')
             return i
     return v
 
@@ -279,7 +286,7 @@ def apply_sets(show, sch, inst, snode, sets):
         addr, raw = s.split('=', 1)
         if addr not in specs:
             raise BKError(f'{snode.get("title")}: unknown parameter {addr!r}; known: {sorted(specs)}')
-        v = check_value(addr, resolve_refs(show, parse_value(raw)), specs[addr])
+        v = check_value(addr, resolve_refs(show, parse_value(raw), specs[addr]), specs[addr])
         param_set(inst, addr, v, specs[addr])
 
 
@@ -443,6 +450,88 @@ def duplicates(data, sch):
     return out
 
 
+def to_short_name(nice):
+    """Port of juce_organicui StringUtil::toShortName (ASCII path); item references by path use it."""
+    res = nice.replace('/', '_').replace('"', '_')
+    for c in "+-()[]{}<>^'@#*$~":
+        res = res.replace(c, '_')
+    res = re.sub(r'[^A-Za-z0-9_# ]', '', res)
+    out = []
+    for i, tok in enumerate(res.split()):
+        tok = tok.lower() if i == 0 and tok.upper() == tok else (tok[0].lower() if i == 0 else tok[0].upper()) + tok[1:]
+        out.append(tok)
+    return ''.join(out)
+
+
+def walk_nodes(data, sch):
+    """Yield (where, instance, schema node) for every container and item in the show."""
+    def rec(inst, snode, where):
+        yield where, inst, snode
+        for k, ch in sch.children(snode).items():
+            if k in inst.get('containers', {}):
+                yield from rec(inst['containers'][k], sch.resolve(ch), f'{where}/{k}')
+        iref = sch.item_ref(snode)
+        if iref is not None:
+            for n, it in enumerate(inst.get('items', [])):
+                try:
+                    cs = sch.concrete(iref, it)
+                except BKError:
+                    continue
+                yield from rec(it, cs, f'{where}/@[{n}]')
+    for k, ref in sch.root()['properties'].items():
+        if '$ref' in ref and isinstance(data.get(k), dict):
+            yield from rec(data[k], sch.resolve(ref), k)
+
+
+def iter_refs(data, sch):
+    """Yield dicts for every reference parameter: where, inst, addr, spec, to (root manager), by, value, explicit."""
+    for where, inst, snode in walk_nodes(data, sch):
+        specs = sch.params(snode)
+        for addr, spec in specs.items():
+            x = spec.get('x-ref')
+            if not x:
+                continue
+            if 'switch' in x:
+                dp = param_get(inst, x['switch'])
+                to = x['map'].get(dp.get('value')) if dp else None
+            else:
+                to = x['to']
+            if to is None:
+                continue
+            p = param_get(inst, addr)
+            explicit = bool(p and 'value' in p)
+            value = p['value'] if explicit else spec.get('default')
+            yield {'where': where, 'inst': inst, 'addr': addr, 'spec': spec, 'to': to, 'by': x['by'],
+                   'value': value, 'explicit': explicit, 'node': snode}
+
+
+def root_items(data, sch, key):
+    ref = sch.root()['properties'].get(key)
+    if not ref:
+        return None, []
+    snode = sch.resolve(ref)
+    iref = sch.item_ref(snode)
+    return iref, data.get(key, {}).get('items', [])
+
+
+def dangling(data, sch):
+    out, cache = [], {}
+    for r in iter_refs(data, sch):
+        to, v = r['to'], r['value']
+        if to not in cache:
+            iref, items = root_items(data, sch, to)
+            cache[to] = ({item_id(i, sch, iref) for i in items}, {to_short_name(str(i.get('niceName', ''))) for i in items})
+        ids, shorts = cache[to]
+        if r['by'] == 'id':
+            if isinstance(v, (int, float)) and v > 0 and v not in ids:
+                out.append(f'{r["where"]} {r["addr"]}={v}: no {to} with id {v}')
+        elif isinstance(v, str) and v.strip('/'):
+            first = v.strip('/').split('/')[0]
+            if first not in shorts:
+                out.append(f'{r["where"]} {r["addr"]}={v!r}: no {to} item named "{first}" (paths use the short name of niceName)')
+    return out
+
+
 def schema_errors(data, sch):
     try:
         from jsonschema import Draft202012Validator
@@ -463,7 +552,7 @@ def schema_errors(data, sch):
 
 
 def lint(data, sch):
-    problems = duplicates(data, sch)
+    problems = duplicates(data, sch) + dangling(data, sch)
     se = schema_errors(data, sch)
     if se is None:
         print('note: jsonschema not installed, schema validation skipped (pip install jsonschema)', file=sys.stderr)
@@ -502,6 +591,65 @@ def summarize_items(v):
     return {(item_id(i), i.get('niceName'), n): i for n, i in enumerate(v.get('items', []))}
 
 
+def cmd_renumber(a, sch):
+    show = Show(a.show)
+    iref, items = root_items(show.data, sch, a.manager)
+    if iref is None:
+        raise BKError(f'{a.manager!r} is not a root manager; roots: {[k for k, v in sch.root()["properties"].items() if "$ref" in v]}')
+    old, new = parse_value(a.old), parse_value(a.new)
+    ids = {item_id(i, sch, iref): i for i in items}
+    if old not in ids:
+        raise BKError(f'{a.manager}: no item with id {old}')
+    if new in ids:
+        raise BKError(f'{a.manager}: id {new} already used by {ids[new].get("niceName")!r}')
+    specs = sch.params(sch.concrete(iref, ids[old]))
+    if '/id' not in specs:
+        raise BKError(f'{a.manager} items have no /id')
+    num = lambda v: float(v) if specs['/id'].get('type') == 'number' else v
+    changed = 0
+    for r in list(iter_refs(show.data, sch)):
+        if r['to'] == a.manager and r['by'] == 'id' and r['value'] == old and r['inst'] is not ids[old]:
+            param_set(r['inst'], r['addr'], num(new) if r['spec'].get('type') == specs['/id'].get('type') else new, r['spec'])
+            changed += 1
+    param_set(ids[old], '/id', num(new), specs['/id'])
+    # ranges (from..to) that span the old id silently change meaning
+    pairs = [('/id', '/lastID'), ('/idFrom', '/idTo'), ('/targetID', '/targetIDTo'), ('/fixtureIDFrom', '/fixtureIDTo')]
+    for where, inst, snode in walk_nodes(show.data, sch):
+        for lo, hi in pairs:
+            pl, ph = param_get(inst, lo), param_get(inst, hi)
+            if pl and ph and isinstance(pl.get('value'), (int, float)) and isinstance(ph.get('value'), (int, float)) \
+                    and pl['value'] < old < ph['value']:
+                print(f'WARN {where}: range {lo}..{hi} = {pl["value"]}..{ph["value"]} spans old id {old}', file=sys.stderr)
+    finish(a, show, sch, f'{a.manager}: id {old} -> {new}, {changed} reference(s) rewritten')
+
+
+def cmd_rename(a, sch):
+    show = Show(a.show)
+    inst, snode, _, _ = walk(show, sch, a.path)
+    root_key = a.path.split('/')[0]
+    old_name = inst.get('niceName', '')
+    old_short, new_short = to_short_name(old_name), to_short_name(a.newname)
+    changed = 0
+    if old_short != new_short:
+        for r in list(iter_refs(show.data, sch)):
+            v = r['value']
+            if r['to'] == root_key and r['by'] == 'shortName' and r['explicit'] and isinstance(v, str):
+                parts = v.split('/')
+                if len(parts) > 1 and parts[1] == old_short:
+                    parts[1] = new_short
+                    param_set(r['inst'], r['addr'], '/'.join(parts), r['spec'])
+                    changed += 1
+    inst['niceName'] = a.newname
+    finish(a, show, sch, f'renamed {old_name!r} -> {a.newname!r}, {changed} path reference(s) rewritten (short name {old_short} -> {new_short})')
+
+
+def cmd_refs(a, sch):
+    show = Show(a.show)
+    for r in iter_refs(show.data, sch):
+        if a.to is None or r['to'] == a.to:
+            print(f'{r["where"]} {r["addr"]} -> {r["to"]} by {r["by"]} = {r["value"]!r}' + ('' if r['explicit'] else ' (default)'))
+
+
 def cmd_diff(a, sch):
     A, B = Show(a.a).data, Show(a.b).data
     for k in sorted(set(A) | set(B)):
@@ -538,11 +686,14 @@ def main(argv=None):
     p = sp.add_parser('set'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_set)
     p = sp.add_parser('del'); p.add_argument('show'); p.add_argument('path'); mut(p); p.set_defaults(f=cmd_del)
     p = sp.add_parser('lint'); p.add_argument('show'); p.add_argument('--limit', type=int, default=40); p.set_defaults(f=cmd_lint)
+    p = sp.add_parser('renumber'); p.add_argument('show'); p.add_argument('manager'); p.add_argument('old'); p.add_argument('new'); mut(p); p.set_defaults(f=cmd_renumber)
+    p = sp.add_parser('rename'); p.add_argument('show'); p.add_argument('path'); p.add_argument('newname'); mut(p); p.set_defaults(f=cmd_rename)
+    p = sp.add_parser('refs'); p.add_argument('show'); p.add_argument('--to'); p.set_defaults(f=cmd_refs)
     p = sp.add_parser('diff'); p.add_argument('a'); p.add_argument('b'); p.set_defaults(f=cmd_diff)
     a = ap.parse_args(argv)
     sch = Schema()
     try:
-        if getattr(a, 'show', None) and a.cmd in ('add', 'set', 'del'):
+        if getattr(a, 'show', None) and a.cmd in ('add', 'set', 'del', 'renumber', 'rename'):
             lint_cache[a.show] = lint(Show(a.show).data, sch)
         return a.f(a, sch) or 0
     except BKError as e:

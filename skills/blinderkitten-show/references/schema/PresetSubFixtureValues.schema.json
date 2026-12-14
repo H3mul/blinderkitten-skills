@@ -85,7 +85,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the target Fixture (0 means disabled, used only if preset is in same parameters mode"
+         "description": "ID of the target Fixture (0 means disabled, used only if preset is in same parameters mode",
+         "x-ref": {
+          "to": "fixture",
+          "by": "id"
+         }
         }
        }
       }

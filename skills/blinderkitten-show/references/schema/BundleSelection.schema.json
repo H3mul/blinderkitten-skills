@@ -112,7 +112,18 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the first element"
+         "description": "ID of the first element",
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Cuelist": "cuelist",
+           "Effect": "effect",
+           "Carousel": "carousel",
+           "Mapper": "mapper",
+           "Tracker": "tracker"
+          },
+          "by": "id"
+         }
         }
        }
       }
@@ -134,7 +145,18 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "ID of the last element (only if thru checked)"
+         "description": "ID of the last element (only if thru checked)",
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Cuelist": "cuelist",
+           "Effect": "effect",
+           "Carousel": "carousel",
+           "Mapper": "mapper",
+           "Tracker": "tracker"
+          },
+          "by": "id"
+         }
         }
        }
       }

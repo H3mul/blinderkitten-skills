@@ -152,7 +152,11 @@
          "type": "integer",
          "minimum": 1,
          "default": 1,
-         "description": "ID of the curve preset you want to use"
+         "description": "ID of the curve preset you want to use",
+         "x-ref": {
+          "to": "curvePreset",
+          "by": "id"
+         }
         }
        }
       }

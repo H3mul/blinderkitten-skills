@@ -148,7 +148,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Group used to generate chaser"
+         "description": "Group used to generate chaser",
+         "x-ref": {
+          "to": "group",
+          "by": "id"
+         }
         }
        }
       }

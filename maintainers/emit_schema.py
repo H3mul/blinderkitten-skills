@@ -94,8 +94,71 @@ class Emitter:
             return None
         return to_short_name(nice)
 
+    # --- id / path cross-references (x-ref), inferred then overridden -----
+    @staticmethod
+    def norm(x):
+        return re.sub(r'[^a-z]', '', x.lower())
+
+    def set_roots(self, roots):
+        """roots: {rootKey: itemClass}; builds the name -> rootKey lookup used by the inference."""
+        self.roots = roots
+        self.root_names = {}
+        for key, ic in roots.items():
+            for n in {self.norm(key), self.norm(key).rstrip('s'), self.norm(ic or '')}:
+                if n:
+                    self.root_names.setdefault(n, key)
+        self.item_roots = {ic: k for k, ic in roots.items() if ic}
+        self.candidates = []   # unclassified id-like params, for the drift report
+
+    def root_of_class(self, cls):
+        for a in self.ancestors(cls):
+            if a in self.item_roots:
+                return self.item_roots[a]
+        return None
+
+    def infer_ref(self, cls, p, params):
+        """-> x-ref dict or None. Conventions only; reviewed exceptions live in overrides.json."""
+        short, kind = p['short'], p['kind']
+        ov = self.ov.get('refs', {}).get(f'{cls}:/{short}')
+        if ov is not None:
+            return ov or None
+        if kind in ('int', 'float'):
+            m = re.fullmatch(r'(.+?)(?:ID|Id)(From|To)?', short)
+            if m and m.group(1)[0].islower():
+                key = self.root_names.get(self.norm(m.group(1)))
+                if key:
+                    return {'to': key, 'by': 'id'}
+            if short == 'useAnother':
+                key = self.root_of_class(cls)
+                if key:
+                    return {'to': key, 'by': 'id'}
+            # id parameter whose meaning depends on a sibling enum (targetType / valueType)
+            if re.fullmatch(r'(?:target)?[iI][dD](?:From|To)?|lastID|targetIDTo', short) and not (short == 'id' and self.root_of_class(cls) and False):
+                for disc in ('/targetType', '/valueType'):
+                    dp = params.get(disc)
+                    if dp and dp[0]['kind'] == 'enum' and dp[0].get('options'):
+                        if short == 'id' and self.root_of_class(cls):
+                            continue   # a root item's own id
+                        mp = {}
+                        for o in dp[0]['options']:
+                            key = self.root_names.get(self.norm(str(o['key'])))
+                            if key:
+                                mp[o['key']] = key
+                        if mp:
+                            return {'switch': disc, 'map': mp, 'by': 'id'}
+        if kind == 'target':
+            n = self.norm(short)
+            for name, key in sorted(self.root_names.items(), key=lambda kv: -len(kv[0])):
+                if len(name) >= 6 and n.endswith(name):
+                    return {'to': key, 'by': 'shortName'}
+        if kind in ('int', 'float', 'target') and re.search(r'(?:ID|Id)(?:From|To)?$', short) \
+                and short not in ('id',) and not re.match(r'sub[fF]ixture', short) \
+                and f'{cls}:/{short}' not in self.ov.get('not_refs', {}):
+            self.candidates.append(f'{cls}:/{short}')
+        return None
+
     # --- param schema --------------------------------------------------
-    def param_entry(self, p, flags):
+    def param_entry(self, p, flags, xref=None):
         v = dict(KIND_SCHEMA[p['kind']])
         if p['kind'] in ('int', 'float'):
             if p.get('min') is not None and p['min'] > -2**31:
@@ -112,6 +175,8 @@ class Emitter:
                 v['x-dynamic-options'] = True
         if p.get('desc'):
             v['description'] = p['desc']
+        if xref:
+            v['x-ref'] = xref
         return {'if': {'properties': {'controlAddress': {'const': '/' + p['short']}}, 'required': ['controlAddress']},
                 'then': {'properties': {'value': v}}}
 
@@ -157,7 +222,7 @@ class Emitter:
             addrs = sorted(params)
             props['parameters'] = {'type': 'array', 'items': {
                 'type': 'object', 'required': ['controlAddress'],
-                'properties': {'controlAddress': {'enum': addrs}}, 'allOf': [self.param_entry(p, f) for _, (p, f) in sorted(params.items())]}}
+                'properties': {'controlAddress': {'enum': addrs}}, 'allOf': [self.param_entry(p, f, self.infer_ref(cls, p, params)) for _, (p, f) in sorted(params.items())]}}
         else:
             props['parameters'] = {'type': 'array', 'items': {'type': 'object'}}
         # child containers
@@ -269,6 +334,11 @@ def main():
     src = open(os.path.join(sys.argv[3], 'Source/BKEngine.cpp')).read()
     roots = re.findall(r'addChildControllableContainer\(\s*(\w+)::getInstance\(\)\s*\)', src)
     props, req = {}, []
+    rmap = {}
+    for mgr in roots:
+        if mgr in em.m:
+            rmap[em.m[mgr]['custom_short'] or to_short_name(em.nice_of(mgr) or mgr)] = em.item_class(mgr)
+    em.set_roots(rmap)
     for mgr in roots:
         if mgr not in em.m:
             continue
@@ -289,6 +359,13 @@ def main():
             continue
         with open(os.path.join(outdir, f), 'w') as fh:
             json.dump(s, fh, indent=1)
+    cand = sorted(set(em.candidates))
+    stale = [k for k in list(ov.get('refs', {})) + list(ov.get('not_refs', {})) if k.split(':')[0] not in em.m]
+    with open(os.path.join(outdir, 'DRIFT.txt'), 'w') as fh:
+        fh.write('unclassified id-like parameters (add to overrides.json refs or not_refs):\n' + '\n'.join('  ' + c for c in cand) + '\n')
+        fh.write('stale overrides (class gone):\n' + '\n'.join('  ' + c for c in stale) + '\n')
+        fh.write('unresolved container names:\n' + '\n'.join('  ' + u for u in sorted(set(em.unresolved))) + '\n')
+    print(len(cand), 'unclassified id-like params,', len(stale), 'stale overrides')
     print(len(em.out), 'schema files;', len(set(em.unresolved)), 'unresolved names')
     for u in sorted(set(em.unresolved))[:30]:
         print('  unresolved:', u)

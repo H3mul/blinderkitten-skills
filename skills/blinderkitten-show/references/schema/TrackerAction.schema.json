@@ -201,7 +201,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target Tracker"
+         "description": "Id oth the target Tracker",
+         "x-ref": {
+          "to": "tracker",
+          "by": "id"
+         }
         }
        }
       }

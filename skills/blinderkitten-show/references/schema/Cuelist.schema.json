@@ -648,7 +648,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "select an interface you want to use as timecode input"
+         "description": "select an interface you want to use as timecode input",
+         "x-ref": {
+          "to": "interfaces",
+          "by": "shortName"
+         }
         }
        }
       }

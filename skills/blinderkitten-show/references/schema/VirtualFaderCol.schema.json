@@ -194,7 +194,16 @@
         "value": {
          "type": "integer",
          "minimum": 0,
-         "default": 0
+         "default": 0,
+         "x-ref": {
+          "switch": "/targetType",
+          "map": {
+           "Cuelist": "cuelist",
+           "Effect": "effect",
+           "Carousel": "carousel"
+          },
+          "by": "id"
+         }
         }
        }
       }

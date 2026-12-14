@@ -172,7 +172,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target Stamp"
+         "description": "Id oth the target Stamp",
+         "x-ref": {
+          "to": "stamp",
+          "by": "id"
+         }
         }
        }
       }

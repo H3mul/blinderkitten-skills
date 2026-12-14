@@ -128,7 +128,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target Mapper"
+         "description": "Id oth the target Mapper",
+         "x-ref": {
+          "to": "mapper",
+          "by": "id"
+         }
         }
        }
       }

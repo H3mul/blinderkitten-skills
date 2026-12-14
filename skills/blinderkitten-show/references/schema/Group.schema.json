@@ -194,7 +194,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "id of another group to use instead of this one"
+         "description": "id of another group to use instead of this one",
+         "x-ref": {
+          "to": "group",
+          "by": "id"
+         }
         }
        }
       }

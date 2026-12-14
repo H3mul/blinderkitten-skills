@@ -147,7 +147,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Multiplicator applied to selected value"
+         "description": "Multiplicator applied to selected value",
+         "x-ref": {
+          "to": "multiplicators",
+          "by": "shortName"
+         }
         }
        }
       }

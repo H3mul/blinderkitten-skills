@@ -106,7 +106,11 @@
         "value": {
          "type": "integer",
          "minimum": 0,
-         "default": 1
+         "default": 1,
+         "x-ref": {
+          "to": "group",
+          "by": "id"
+         }
         }
        }
       }
@@ -213,7 +217,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "0 means none"
+         "description": "0 means none",
+         "x-ref": {
+          "to": "timingPreset",
+          "by": "id"
+         }
         }
        }
       }

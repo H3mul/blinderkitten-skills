@@ -116,7 +116,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id oth the target cuelist"
+         "description": "Id oth the target cuelist",
+         "x-ref": {
+          "to": "cuelist",
+          "by": "id"
+         }
         }
        }
       }

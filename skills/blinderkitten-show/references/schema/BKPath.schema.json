@@ -547,7 +547,11 @@
         "value": {
          "type": "integer",
          "default": 0,
-         "description": "Id if the path preset"
+         "description": "Id if the path preset",
+         "x-ref": {
+          "to": "preset",
+          "by": "id"
+         }
         }
        }
       }

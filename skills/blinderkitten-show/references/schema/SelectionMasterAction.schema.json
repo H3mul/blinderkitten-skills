@@ -151,7 +151,11 @@
          "type": "integer",
          "minimum": 0,
          "default": 0,
-         "description": "Id of the target SelectionMaster"
+         "description": "Id of the target SelectionMaster",
+         "x-ref": {
+          "to": "selectionMaster",
+          "by": "id"
+         }
         }
        }
       }

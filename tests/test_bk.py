@@ -71,6 +71,48 @@ class Synthetic(unittest.TestCase):
             show.save()
 
 
+class Refs(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.f = os.path.join(d, 's.olga')
+        json.dump({}, open(self.f, 'w'))
+        for a in (['add', self.f, 'group', '--name', 'US-OUT'], ['add', self.f, 'group', '--name', 'FOH'],
+                  ['add', self.f, 'cuelist', '--name', 'L'], ['add', self.f, 'cuelist/@L/cues'],
+                  ['add', self.f, 'cuelist/@L/cues/@#1/commands'],
+                  ['add', self.f, 'cuelist/@L/cues/@#1/commands/@[0]/selections', '--set', '/targetType=Group', '--set', '/id=@group:FOH'],
+                  ['add', self.f, 'fixtureType', '--name', 'Bar 4'],
+                  ['add', self.f, 'fixture', '--name', 'F1', '--set', '/fixtureType=@fixtureType:Bar 4']):
+            rc, _, err = run(*a, '--force')
+            self.assertEqual(rc, 0, (a, err))
+
+    def test_name_resolution_and_lint_clean(self):
+        d = json.load(open(self.f))
+        sel = d['cuelist']['items'][0]['containers']['cues']['items'][0]['containers']['commands']['items'][0]['containers']['selections']['items'][0]
+        self.assertIn({'value': 2, 'controlAddress': '/id'}, sel['parameters'])
+        self.assertEqual(d['fixture']['items'][0]['parameters'], [{'value': '/bar4', 'controlAddress': '/fixtureType'}])
+        self.assertEqual(run('lint', self.f)[0], 0)
+
+    def test_dangling_blocks_delete(self):
+        before = open(self.f).read()
+        rc, _, err = run('del', self.f, 'group/@FOH', '--force')
+        self.assertEqual(rc, 2)
+        self.assertIn('no group with id 2', err)
+        self.assertEqual(open(self.f).read(), before)
+
+    def test_renumber_rewrites_referrers(self):
+        self.assertEqual(run('renumber', self.f, 'group', '2', '7', '--force')[0], 0)
+        d = json.load(open(self.f))
+        self.assertEqual(bk.dangling(d, bk.Schema()), [])
+        self.assertIn({'value': 7, 'controlAddress': '/id'}, d['group']['items'][1]['parameters'])
+        self.assertEqual(run('renumber', self.f, 'group', '7', '1', '--force')[0], 2)   # 1 is taken
+
+    def test_rename_rewrites_path_refs(self):
+        self.assertEqual(run('rename', self.f, 'fixtureType/@Bar 4', 'Wash Bar', '--force')[0], 0)
+        d = json.load(open(self.f))
+        self.assertEqual(d['fixture']['items'][0]['parameters'], [{'value': '/washBar', 'controlAddress': '/fixtureType'}])
+        self.assertEqual(bk.dangling(d, bk.Schema()), [])
+
+
 @unittest.skipUnless(os.environ.get('BK_CHECKOUT'), 'set BK_CHECKOUT to a b99 checkout')
 class Corpus(unittest.TestCase):
     def test_upstream_shows_validate(self):

@@ -269,7 +269,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Output interface, leave empty means all interfaces."
+         "description": "Output interface, leave empty means all interfaces.",
+         "x-ref": {
+          "to": "interfaces",
+          "by": "shortName"
+         }
         }
        }
       }
@@ -452,7 +456,11 @@
        "properties": {
         "value": {
          "type": "string",
-         "description": "Output interface, leave empty means all interfaces."
+         "description": "Output interface, leave empty means all interfaces.",
+         "x-ref": {
+          "to": "interfaces",
+          "by": "shortName"
+         }
         }
        }
       }
