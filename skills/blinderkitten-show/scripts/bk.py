@@ -117,6 +117,8 @@ class Show:
 
 
 def running_olga():
+    if os.environ.get('BK_NO_RUNNING_CHECK'):   # used by the recipe tests only
+        return False
     try:
         if os.name == 'nt':
             out = subprocess.run(['tasklist'], capture_output=True, text=True).stdout.lower()
@@ -434,15 +436,21 @@ def new_item(sch, iref, name, typ, sets, show, inst_mgr):
     return item
 
 
-def cmd_add(a, sch):
-    show = Show(a.show)
-    inst, snode, _, _ = walk(show, sch, a.path)
+def add_item(show, sch, path, name=None, typ=None, sets=()):
+    """Library entry point: append a new item to the manager at PATH and return it (nothing is written to disk)."""
+    inst, snode, _, _ = walk(show, sch, path)
     iref = sch.item_ref(snode)
     if iref is None:
-        raise BKError(f'{a.path} is not a manager (no items)')
-    item = new_item(sch, iref, a.name, a.type, a.set, show, inst)
+        raise BKError(f'{path} is not a manager (no items)')
+    item = new_item(sch, iref, name, typ, list(sets), show, inst)
     inst.setdefault('items', []).append(item)
-    finish(a, show, sch, f'added {item.get("niceName")!r} (id {item_id(item, sch, iref)}) to {a.path}')
+    return item
+
+
+def cmd_add(a, sch):
+    show = Show(a.show)
+    item = add_item(show, sch, a.path, a.name, a.type, a.set)
+    finish(a, show, sch, f'added {item.get("niceName")!r} to {a.path}')
 
 
 def cmd_set(a, sch):
@@ -609,6 +617,14 @@ def cmd_lint(a, sch):
         print(p)
     print(f'{len(probs)} problem(s)')
     return 1 if probs else 0
+
+
+def save_checked(show, sch, baseline=(), force=False):
+    """Library entry point: lint, refuse if it adds problems relative to `baseline` (lint(...) taken before editing), then save."""
+    probs = [p for p in lint(show.data, sch) if p not in set(baseline)]
+    if probs:
+        raise BKError(f'{len(probs)} new problem(s), file not written: {probs[:5]}')
+    show.save(force=force)
 
 
 def finish(a, show, sch, msg):

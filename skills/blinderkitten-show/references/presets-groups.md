@@ -1,0 +1,25 @@
+# Presets and groups
+
+**Group** (`group`): a named set of fixtures. Its `selections` container holds `CommandSelection` items: `/targetType` `Fixture`, `/id` first id, `/thru` + `/lastID` for a range. Several selections add up. Cuelist commands, effects, carousels and presets all select through the same item class, so what you learn here applies to them.
+
+**Preset** (`preset`): named values. `/type` picks the scope: `Same Channels type` (values apply to every fixture that has that channel type: the usual choice, one colour for all fixtures), `Fixture Type` (per fixture type), `SubFixture` (per fixture/subfixture id). Values live in `subfixtures/@[n]/values`, each `{/channelType, /value 0..1}`. `/value` 0 is the default and is not stored.
+
+Use: commands reference presets by id (`CommandValue` with `/valueType` `Preset`, `/idFrom`, optional `/idTo`); palettes/Assistant tools are UI-only. A preset can alias another with `/useAnother`.
+
+Organisation: ids are the only stable handle, names are display. Pick an id scheme (e.g. 1-99 colours, 100-199 gobos) and keep it; never renumber by hand, use `bk.py renumber SHOW preset 3 30` (rewrites cue values and aliases). `bk.py refs SHOW --to preset` shows every user.
+
+```bash test
+bk add "$SHOW" fixtureType --name Par
+for n in 1 2 3 4; do bk add "$SHOW" fixture --name "Par $n" --set '/fixtureType=@fixtureType:Par'; done
+bk add "$SHOW" group --name "US-OUT"
+bk add "$SHOW" 'group/@US-OUT/selections' --set /targetType=Fixture --set /id=1 --set /thru=true --set /lastID=4
+bk add "$SHOW" preset --name Red --set "/type=Same Channels type"
+bk add "$SHOW" 'preset/@Red/subfixtures'
+bk add "$SHOW" 'preset/@Red/subfixtures/@[0]/values' --set /channelType=/color/channelTypes/red --set /value=1
+bk add "$SHOW" 'preset/@Red/subfixtures/@[0]/values' --set /channelType=/color/channelTypes/green
+bk renumber "$SHOW" preset 1 30
+bk get "$SHOW" 'preset/@#30'
+```
+
+Lint refuses a selection whose first or last id has no fixture (create fixtures first). Check: `bk.py lint`, then `bk.py get SHOW 'preset/@Red/subfixtures/@[0]'`.
+Unverified in the app: how a preset behaves for fixtures lacking a listed channel type (the app ignores them).
