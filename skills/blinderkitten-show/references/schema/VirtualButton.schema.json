@@ -1,0 +1,552 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/VirtualButton.schema.json",
+ "title": "VirtualButton",
+ "type": "object",
+ "properties": {
+  "niceName": {
+   "type": "string"
+  },
+  "shortName": {
+   "type": "string"
+  },
+  "editorIsCollapsed": {
+   "type": "boolean"
+  },
+  "hideInEditor": {
+   "type": "boolean"
+  },
+  "hideInRemoteControl": {
+   "type": "boolean"
+  },
+  "customData": {},
+  "owned": {
+   "type": "boolean"
+  },
+  "removable": {
+   "type": "boolean"
+  },
+  "includeTriggers": {
+   "type": "boolean"
+  },
+  "scripts": {},
+  "viewOffset": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "viewZoom": {
+   "type": "number"
+  },
+  "type": {
+   "type": "string"
+  },
+  "itemType": {
+   "type": "string"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "controlAddress"
+    ],
+    "properties": {
+     "controlAddress": {
+      "enum": [
+       "/carouselAction",
+       "/colNumber",
+       "/cueID",
+       "/cuelistAction",
+       "/customColor",
+       "/customText",
+       "/effectAction",
+       "/listSize",
+       "/locked",
+       "/mapperAction",
+       "/miniMode",
+       "/pageNumber",
+       "/rowNumber",
+       "/targetID",
+       "/targetType",
+       "/trackerAction",
+       "/useCustomColor",
+       "/viewUIPosition",
+       "/viewUISize"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/carouselAction"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Start",
+          "Stop",
+          "Toggle",
+          "Flash",
+          "Swop",
+          "Tap tempo",
+          "Double Speed",
+          "Half Speed"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/colNumber"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/cueID"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": -1,
+         "default": -1,
+         "description": "Insert here the id of the cue you want to load, -1 will prompt the cue choose window"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/cuelistAction"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Go",
+          "Go back",
+          "Go instant",
+          "Go back instant",
+          "Off",
+          "Toggle",
+          "Flash",
+          "Swop",
+          "Timed flash",
+          "Timed swop",
+          "Load",
+          "Load and Go",
+          "Go random"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/customColor"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "description": "Custom color in VirtualButton grid"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/customText"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "default": "",
+         "description": "Write your own text on your button"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/effectAction"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Start",
+          "Stop",
+          "Toggle",
+          "Flash",
+          "Swop",
+          "Tap tempo",
+          "Double Speed",
+          "Half Speed"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/listSize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 5000,
+         "default": 24,
+         "description": "Size in list"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/locked"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, item is locked in UI"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/mapperAction"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Start",
+          "Stop",
+          "Toggle"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/miniMode"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Set the mini mode"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/pageNumber"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0,
+         "description": "0 means on all pages"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/rowNumber"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/targetID"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/targetType"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Cuelist",
+          "Effect",
+          "Carousel",
+          "Mapper",
+          "Tracker",
+          "Generic Actions"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/trackerAction"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Start",
+          "Stop",
+          "Toggle"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/useCustomColor"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Do you want to override the button color ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUIPosition"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Position the view"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUISize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Size in the view"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "containers": {
+   "type": "object",
+   "properties": {
+    "genericActions": {
+     "$ref": "ActionManager.schema.json"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false,
+ "x-source": [
+  "Modules/juce_organicui/controllable/ControllableContainer.cpp",
+  "Modules/juce_organicui/inspectable/Inspectable.cpp"
+ ]
+}

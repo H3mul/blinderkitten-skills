@@ -1,0 +1,506 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/TimingPreset.schema.json",
+ "title": "TimingPreset",
+ "type": "object",
+ "properties": {
+  "niceName": {
+   "type": "string"
+  },
+  "shortName": {
+   "type": "string"
+  },
+  "editorIsCollapsed": {
+   "type": "boolean"
+  },
+  "hideInEditor": {
+   "type": "boolean"
+  },
+  "hideInRemoteControl": {
+   "type": "boolean"
+  },
+  "customData": {},
+  "owned": {
+   "type": "boolean"
+  },
+  "removable": {
+   "type": "boolean"
+  },
+  "includeTriggers": {
+   "type": "boolean"
+  },
+  "scripts": {},
+  "viewOffset": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "viewZoom": {
+   "type": "number"
+  },
+  "type": {
+   "type": "string"
+  },
+  "itemType": {
+   "type": "string"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "controlAddress"
+    ],
+    "properties": {
+     "controlAddress": {
+      "enum": [
+       "/delay",
+       "/delayRandom",
+       "/delaySymmetry",
+       "/delayTo",
+       "/fade",
+       "/fadeRandom",
+       "/fadeSymmetry",
+       "/fadeTo",
+       "/id",
+       "/listSize",
+       "/locked",
+       "/miniMode",
+       "/name",
+       "/thruDelay",
+       "/thruFade",
+       "/useAnother",
+       "/viewUIPosition",
+       "/viewUISize"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/delay"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "default": 0,
+         "description": "fade of th first element (in seconds)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/delayRandom"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Randomize the delay values"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/delaySymmetry"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Apply this delay in symmetry"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/delayTo"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "default": 0,
+         "description": "fade of th first element (in seconds)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fade"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "default": 0,
+         "description": "fade of th first element (in seconds)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fadeRandom"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Randomize the fade values"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fadeSymmetry"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Apply this fade in symmetry"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fadeTo"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "default": 0,
+         "description": "fade of th first element (in seconds)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/id"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 1,
+         "default": 1,
+         "description": "ID of this timing preset"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/listSize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 5000,
+         "default": 24,
+         "description": "Size in list"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/locked"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, item is locked in UI"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/miniMode"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Set the mini mode"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/name"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "default": "New timing preset",
+         "description": "Name of this timing preset"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/thruDelay"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Do you want to apply multiples delays ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/thruFade"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Do you want to apply multiple fades"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/useAnother"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0,
+         "description": "id of another preset to use instead of this one"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUIPosition"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Position the view"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUISize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Size in the view"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "containers": {
+   "type": "object",
+   "properties": {
+    "fadeCurve": {
+     "$ref": "Automation.schema.json"
+    },
+    "delayRepartition": {
+     "$ref": "Automation.schema.json"
+    },
+    "fadeRepartition": {
+     "$ref": "Automation.schema.json"
+    },
+    "delayMultiplicators": {
+     "$ref": "MultiplicatorLinkManager.schema.json"
+    },
+    "fadeMultiplicators": {
+     "$ref": "MultiplicatorLinkManager.schema.json"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false,
+ "x-source": [
+  "Modules/juce_organicui/controllable/ControllableContainer.cpp",
+  "Modules/juce_organicui/inspectable/Inspectable.cpp"
+ ]
+}

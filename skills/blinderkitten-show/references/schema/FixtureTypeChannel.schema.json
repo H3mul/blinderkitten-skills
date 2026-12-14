@@ -1,0 +1,483 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/FixtureTypeChannel.schema.json",
+ "title": "FixtureTypeChannel",
+ "type": "object",
+ "properties": {
+  "niceName": {
+   "type": "string"
+  },
+  "shortName": {
+   "type": "string"
+  },
+  "editorIsCollapsed": {
+   "type": "boolean"
+  },
+  "hideInEditor": {
+   "type": "boolean"
+  },
+  "hideInRemoteControl": {
+   "type": "boolean"
+  },
+  "customData": {},
+  "owned": {
+   "type": "boolean"
+  },
+  "removable": {
+   "type": "boolean"
+  },
+  "includeTriggers": {
+   "type": "boolean"
+  },
+  "scripts": {},
+  "viewOffset": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "viewZoom": {
+   "type": "number"
+  },
+  "type": {
+   "type": "string"
+  },
+  "itemType": {
+   "type": "string"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "controlAddress"
+    ],
+    "properties": {
+     "controlAddress": {
+      "enum": [
+       "/channelType",
+       "/defaultValue",
+       "/dmxChannel",
+       "/fadeOrSnap",
+       "/highlightValue",
+       "/invertOutput",
+       "/killedBySWOP",
+       "/listSize",
+       "/locked",
+       "/miniMode",
+       "/multipleAttributesChannel",
+       "/physicalRange",
+       "/resolution",
+       "/subFixtureID",
+       "/viewUIPosition",
+       "/viewUISize",
+       "/virtualMaster"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/channelType"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Type of data of this channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/defaultValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1,
+         "default": 0,
+         "description": "Default value of the channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/dmxChannel"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 1,
+         "default": 1,
+         "description": "Number of the channel in the DMX chart"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fadeOrSnap"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Fade",
+          "Snap"
+         ],
+         "description": "Is ths channel allowed to fade or should it jump to his new value ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/highlightValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1,
+         "default": 0,
+         "description": "Value of the channel during highlight"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/invertOutput"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, output will be inverted"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/killedBySWOP"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, this parameter will be set to its default value when cuelists with no command for ot are called with SWOP"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/listSize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 5000,
+         "default": 24,
+         "description": "Size in list"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/locked"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, item is locked in UI"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/miniMode"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Set the mini mode"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/multipleAttributesChannel"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "check this if you have multiple channel type in one physical channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/physicalRange"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Range output (degrees for pan, tilt, zoom etc..."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/resolution"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "8bits",
+          "16bits",
+          "Fine channel only"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/subFixtureID"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0,
+         "description": "0 means not in a subfixture"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUIPosition"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Position the view"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUISize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Size in the view"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/virtualMaster"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Select a virtual master"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "containers": {
+   "type": "object",
+   "properties": {
+    "outCurve": {
+     "$ref": "Automation.schema.json"
+    },
+    "logicalChannels": {
+     "$ref": "Manager.FixtureTypeLogicalChannel.schema.json"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false,
+ "x-source": [
+  "Modules/juce_organicui/controllable/ControllableContainer.cpp",
+  "Modules/juce_organicui/inspectable/Inspectable.cpp"
+ ]
+}

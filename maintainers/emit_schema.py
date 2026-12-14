@@ -24,7 +24,7 @@ KIND_SCHEMA = {
     'enum': {'type': 'string'}, 'target': {'type': 'string'}, 'file': {'type': 'string'},
     'point2d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2},
     'point3d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3},
-    'color': {'type': 'integer'},
+    'color': {'type': 'integer'}, 'string-pair': {'type': 'array', 'items': {'type': 'string'}, 'minItems': 2, 'maxItems': 2},
 }
 
 
@@ -163,9 +163,12 @@ class Emitter:
                     if ref:
                         containers[short] = {'$ref': ref}
         if containers:
-            props['containers'] = {'type': 'object', 'properties': containers, 'additionalProperties': False}
+            props['containers'] = {'type': 'object', 'properties': containers,
+                                   'additionalProperties': True if any(a in self.ov.get('open_containers', {}) for a in self.ancestors(cls)) else False}
         else:
             props['containers'] = {'type': 'object'}
+        if any(a in self.ov.get('open_containers', {}) for a in self.ancestors(cls)):
+            props['containers']['additionalProperties'] = True
         # manager items
         ic = self.item_class(cls)
         if ic and member_owner is None:
@@ -211,18 +214,41 @@ class Emitter:
             return self.node(owner_cls, fname, member_owner=mem, title=f'{owner_cls}.{mem}')
         return None
 
+    def poly(self, ic):
+        """factory-registered subclasses of ic: [(type string, class)]"""
+        if not hasattr(self, '_poly'):
+            self._poly = {}
+            for defs in self.defs.values():
+                for d in defs:
+                    for a in self.ancestors(d['class'], []):
+                        self._poly.setdefault(a, []).append((d['type'], d['class']))
+        return [(t, c) for t, c in self._poly.get(ic, []) if c != ic]
+
     def item_node(self, ic):
         if ic not in self.m:
             return None
         fname = f'{ic}.schema.json'
-        self.node(ic, fname)
+        subs = self.poly(ic)
+        if not subs:
+            self.node(ic, fname)
+            return fname
+        if fname not in self.out:
+            self.out[fname] = None
+            allof = []
+            for t, c in sorted(set(subs)):
+                cf = self.node(c, f'{c}.schema.json')
+                allof.append({'if': {'properties': {'type': {'const': t}}, 'required': ['type']}, 'then': {'$ref': cf}})
+            self.out[fname] = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
+                               'title': f'{ic} (polymorphic by "type")', 'type': 'object',
+                               'properties': {'type': {'enum': sorted({t for t, _ in subs})}}, 'required': ['type'], 'allOf': allof}
         return fname
 
 
 def main():
     model = json.load(open(sys.argv[1]))
     outdir = sys.argv[2]
-    em = Emitter(model, {})
+    ov = json.load(open(os.path.join(os.path.dirname(__file__), 'overrides.json')))
+    em = Emitter(model, ov)
     # root: managers registered on the engine
     src = open(os.path.join(sys.argv[3], 'Source/BKEngine.cpp')).read()
     roots = re.findall(r'addChildControllableContainer\(\s*(\w+)::getInstance\(\)\s*\)', src)

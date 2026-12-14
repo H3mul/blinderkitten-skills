@@ -1,0 +1,190 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/Cuelist.chaserGenContainer.schema.json",
+ "title": "Cuelist.chaserGenContainer",
+ "type": "object",
+ "properties": {
+  "niceName": {
+   "type": "string"
+  },
+  "shortName": {
+   "type": "string"
+  },
+  "editorIsCollapsed": {
+   "type": "boolean"
+  },
+  "hideInEditor": {
+   "type": "boolean"
+  },
+  "hideInRemoteControl": {
+   "type": "boolean"
+  },
+  "customData": {},
+  "owned": {
+   "type": "boolean"
+  },
+  "removable": {
+   "type": "boolean"
+  },
+  "includeTriggers": {
+   "type": "boolean"
+  },
+  "scripts": {},
+  "viewOffset": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "viewZoom": {
+   "type": "number"
+  },
+  "type": {
+   "type": "string"
+  },
+  "itemType": {
+   "type": "string"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "controlAddress"
+    ],
+    "properties": {
+     "controlAddress": {
+      "enum": [
+       "/blocks",
+       "/buddying",
+       "/fixturesOnly",
+       "/groupID",
+       "/wings"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/blocks"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 1,
+         "default": 1,
+         "description": "Repetitions of the chaser"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/buddying"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 1,
+         "default": 1,
+         "description": "fixtures are so friends they can't leave each other"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/fixturesOnly"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "use only fixtures (so don't use subfixtures) for the chaser"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/groupID"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "default": 0,
+         "description": "Group used to generate chaser"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/wings"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 1,
+         "default": 1,
+         "description": "repetitions, but symmetrical"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "containers": {
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "x-source": [
+  "Modules/juce_organicui/controllable/ControllableContainer.cpp",
+  "Modules/juce_organicui/inspectable/Inspectable.cpp"
+ ]
+}

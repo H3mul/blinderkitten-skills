@@ -1,0 +1,603 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/OSCFeedback.schema.json",
+ "title": "OSCFeedback",
+ "type": "object",
+ "properties": {
+  "niceName": {
+   "type": "string"
+  },
+  "shortName": {
+   "type": "string"
+  },
+  "editorIsCollapsed": {
+   "type": "boolean"
+  },
+  "hideInEditor": {
+   "type": "boolean"
+  },
+  "hideInRemoteControl": {
+   "type": "boolean"
+  },
+  "customData": {},
+  "owned": {
+   "type": "boolean"
+  },
+  "removable": {
+   "type": "boolean"
+  },
+  "includeTriggers": {
+   "type": "boolean"
+  },
+  "scripts": {},
+  "viewOffset": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "viewZoom": {
+   "type": "number"
+  },
+  "type": {
+   "type": "string"
+  },
+  "itemType": {
+   "type": "string"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "controlAddress"
+    ],
+    "properties": {
+     "controlAddress": {
+      "enum": [
+       "/address",
+       "/currentCueValue",
+       "/dataType",
+       "/genericActionValue",
+       "/listSize",
+       "/loadedCueValue",
+       "/locked",
+       "/miniMode",
+       "/offLoadedValue",
+       "/offValue",
+       "/onLoadedValue",
+       "/onValue",
+       "/onlyIfCurrentPage",
+       "/oscOutputRange",
+       "/sourceColumn",
+       "/sourceID",
+       "/sourceNumber",
+       "/sourcePage",
+       "/sourceRow",
+       "/sourceType",
+       "/viewUIPosition",
+       "/viewUISize"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/address"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "default": "",
+         "description": "Output address."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/currentCueValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the current cue of the cuelist is the one selected in the button"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/dataType"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Value",
+          "Text"
+         ],
+         "description": "Do you wanna feedback the text or the value ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/genericActionValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the target is on"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/listSize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 5000,
+         "default": 24,
+         "description": "Size in list"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/loadedCueValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the loaded cue of the cuelist is the one selected in the button"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/locked"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, item is locked in UI"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/miniMode"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "Set the mini mode"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/offLoadedValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the cuelist is off and has a loaded cue"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/offValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the target is off"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/onLoadedValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the cuelist is on and has a loaded cue"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/onValue"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 127,
+         "default": 0,
+         "description": "Value to send when the target is on"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/onlyIfCurrentPage"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": false,
+         "description": "if checked, the feedback will trigger only if the selected page if the current page"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/oscOutputRange"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "The range to remap the value to."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourceColumn"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "default": 1,
+         "description": "Source Column"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourceID"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "default": 0,
+         "description": "ID of the source"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourceNumber"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "default": 1,
+         "description": "Source number"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourcePage"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "default": 0,
+         "description": "Source page, 0 means current page"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourceRow"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "integer",
+         "default": 1,
+         "description": "Source Row"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/sourceType"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "string",
+         "enum": [
+          "Virtual fader",
+          "Virtual rotary",
+          "Virtual fader above button",
+          "Virtual fader below button",
+          "Virtual button",
+          "Encoder",
+          "Grand Master",
+          "Black out",
+          "Midi lock",
+          "Blind",
+          "Highlight"
+         ],
+         "description": "Source data for this feedback"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUIPosition"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Position the view"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/viewUISize"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2,
+         "description": "Size in the view"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "containers": {
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "x-source": [
+  "Modules/juce_organicui/controllable/ControllableContainer.cpp",
+  "Modules/juce_organicui/inspectable/Inspectable.cpp"
+ ]
+}

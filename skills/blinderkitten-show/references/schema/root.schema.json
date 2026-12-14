@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/root.schema.json",
+ "title": "BlinderKitten show file (.olga)",
+ "type": "object",
+ "properties": {
+  "metaData": {
+   "type": "object"
+  },
+  "projectSettings": {
+   "type": "object"
+  },
+  "layout": {
+   "type": "object"
+  },
+  "dashboardManager": {
+   "type": "object"
+  },
+  "parrots": {
+   "type": "object"
+  },
+  "plus": {
+   "$ref": "InputPanel.schema.json"
+  },
+  "verbose": {
+   "$ref": "Encoders.schema.json"
+  },
+  "interfaces": {
+   "$ref": "InterfaceManager.schema.json"
+  },
+  "channelFamilies": {
+   "$ref": "ChannelFamilyManager.schema.json"
+  },
+  "fixtureType": {
+   "$ref": "FixtureTypeManager.schema.json"
+  },
+  "fixture": {
+   "$ref": "FixtureManager.schema.json"
+  },
+  "group": {
+   "$ref": "GroupManager.schema.json"
+  },
+  "preset": {
+   "$ref": "PresetManager.schema.json"
+  },
+  "command": {
+   "$ref": "CommandManager.schema.json"
+  },
+  "cuelist": {
+   "$ref": "CuelistManager.schema.json"
+  },
+  "programmer": {
+   "$ref": "ProgrammerManager.schema.json"
+  },
+  "curvePreset": {
+   "$ref": "CurvePresetManager.schema.json"
+  },
+  "timingPreset": {
+   "$ref": "TimingPresetManager.schema.json"
+  },
+  "bKPathPreset": {
+   "$ref": "BKPathPresetManager.schema.json"
+  },
+  "effect": {
+   "$ref": "EffectManager.schema.json"
+  },
+  "stamp": {
+   "$ref": "StampManager.schema.json"
+  },
+  "carousel": {
+   "$ref": "CarouselManager.schema.json"
+  },
+  "mapper": {
+   "$ref": "MapperManager.schema.json"
+  },
+  "tracker": {
+   "$ref": "TrackerManager.schema.json"
+  },
+  "selectionMaster": {
+   "$ref": "SelectionMasterManager.schema.json"
+  },
+  "multiplicators": {
+   "$ref": "MultiplicatorManager.schema.json"
+  },
+  "2dPlans": {
+   "$ref": "LayoutManager.schema.json"
+  },
+  "bundle": {
+   "$ref": "BundleManager.schema.json"
+  },
+  "virtualButton": {
+   "$ref": "VirtualButtonManager.schema.json"
+  },
+  "virtualFaderCol": {
+   "$ref": "VirtualFaderColManager.schema.json"
+  },
+  "offlineLightingGeneralAssistant": {
+   "$ref": "Assistant.schema.json"
+  }
+ },
+ "additionalProperties": false
+}

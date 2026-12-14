@@ -289,19 +289,32 @@ def parse_body(c, body, classes):
             if not ok:
                 p[kname + '_expr'] = expr
         c.params.append(p)
-    # option lists and flags on variables
-    for m in re.finditer(r'(\w+)\s*->\s*addOption\s*\(', body):
-        a, _ = find_call_args(body, m.end())
-        args = split_args(a)
-        label, ok = literal(args[0]) if args else (None, False)
-        # EnumParameter::addOption(key, value): the file stores the KEY (first arg); value is runtime data
-        data = literal(args[1])[0] if len(args) > 1 and literal(args[1])[1] else None
-        for p in c.params:
-            if p['var'] == m.group(1) and p['kind'] == 'enum':
-                opt = {'key': label if ok else None, 'data': data}
-                if not ok:
-                    opt['key_expr'] = args[0] if args else None
-                p.setdefault('options', []).append(opt)
+    # "var = new XParameter("Name", ...)" (device/target params built by hand, then addParameter)
+    NEW_KIND = {'MIDIDeviceParameter': 'string-pair', 'SerialDeviceParameter': 'string', 'NDIDeviceParameter': 'string',
+                'NetworkInterfaceParameter': 'string', 'TargetParameter': 'target', 'Point2DParameter': 'point2d',
+                'IntParameter': 'int', 'FloatParameter': 'float', 'BoolParameter': 'bool', 'StringParameter': 'string'}
+    for m in re.finditer(r'(\w+)\s*=\s*new\s+(\w+Parameter)\s*\(\s*"([^"]+)"', body):
+        if m.group(2) in NEW_KIND:
+            c.params.append({'name': m.group(3), 'short': to_short_name(m.group(3)), 'kind': NEW_KIND[m.group(2)],
+                             'var': m.group(1), 'owner': None, 'desc': None, 'via': 'new'})
+    # option lists: "var->addOption(k, v)->addOption(k, v);" (chains) and separate statements
+    for st in body.split(';'):
+        sm = re.match(r'\s*(\w+)\s*->\s*addOption\s*\(', st)
+        if not sm:
+            continue
+        var = sm.group(1)
+        for m in re.finditer(r'addOption\s*\(', st):
+            a, _ = find_call_args(st, m.end())
+            args = split_args(a)
+            label, ok = literal(args[0]) if args else (None, False)
+            # EnumParameter::addOption(key, value): the file stores the KEY (first arg); value is runtime data
+            data = literal(args[1])[0] if len(args) > 1 and literal(args[1])[1] else None
+            for p in c.params:
+                if p['var'] == var and p['kind'] == 'enum':
+                    opt = {'key': label if ok else None, 'data': data}
+                    if not ok:
+                        opt['key_expr'] = args[0] if args else None
+                    p.setdefault('options', []).append(opt)
     for m in re.finditer(r'(\w+)\s*->\s*(isSavable|isControllableFeedbackOnly|saveValueOnly)\s*=\s*(true|false)\s*;', body):
         c.flags.setdefault(m.group(1), {})[m.group(2)] = (m.group(3) == 'true')
     for m in re.finditer(r'addChildControllableContainer\s*\(\s*(?:&\s*)?(\w+)', body):
@@ -333,6 +346,8 @@ def main():
         t = read(p)
         for m in re.finditer(r'createDef<\s*(\w+)\s*>\s*\(\s*"([^"]*)"\s*,\s*"([^"]+)"', t):
             defs[p].append({'class': m.group(1), 'menu': m.group(2), 'type': m.group(3)})
+        for m in re.finditer(r'createDef\s*\(\s*"([^"]*)"\s*,\s*"([^"]+)"\s*,\s*&\s*(\w+)::create', t):
+            defs[p].append({'class': m.group(3), 'menu': m.group(1), 'type': m.group(2)})
     model = {'classes': {n: c.to_json() for n, c in classes.items() if c.params or c.children or c.bases or c.item_type},
              'factory_defs': {os.path.relpath(k, root): v for k, v in defs.items()}}
     for c in model['classes'].values():

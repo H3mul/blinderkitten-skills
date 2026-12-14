@@ -1,0 +1,3169 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/Action.schema.json",
+ "title": "Action (polymorphic by \"type\")",
+ "type": "object",
+ "properties": {
+  "type": {
+   "enum": [
+    "Above Button Press",
+    "Below Button Press",
+    "Black out temp",
+    "Black out toggle",
+    "Bundle Double Speed",
+    "Bundle Flash",
+    "Bundle Half Speed",
+    "Bundle Set Fade",
+    "Bundle Set Fade Fixed",
+    "Bundle Set Size",
+    "Bundle Set Speed",
+    "Bundle Size",
+    "Bundle Speed",
+    "Bundle Start",
+    "Bundle Stop",
+    "Bundle Stop Instant",
+    "Bundle Swop",
+    "Bundle Tap Tempo",
+    "Bundle Timed Flash",
+    "Bundle Timed Swop",
+    "Bundle size multiplier",
+    "Bundle size multiplier fixed",
+    "Bundle speed multiplier",
+    "Bundle speed multiplier fixed",
+    "Button Press",
+    "Carousel",
+    "Carousel Add Seek",
+    "Carousel Buddy Block Wing",
+    "Carousel Double Speed",
+    "Carousel Fixed Speed",
+    "Carousel Flash",
+    "Carousel Flash Press",
+    "Carousel Flash Release",
+    "Carousel Half Speed",
+    "Carousel Seek",
+    "Carousel Set Seek",
+    "Carousel Size",
+    "Carousel Speed",
+    "Carousel Start",
+    "Carousel Stop",
+    "Carousel Stop Instant",
+    "Carousel Swop",
+    "Carousel Swop Press",
+    "Carousel Swop Release",
+    "Carousel Toggle",
+    "Carousel size multiplier",
+    "Carousel size multiplier fixed",
+    "Carousel speed multiplier",
+    "Carousel speed multiplier fixed",
+    "Chaser Fixed Speed",
+    "Chaser Speed",
+    "Chaser Tap tempo",
+    "Cross fade",
+    "Cuelist",
+    "Cuelist size multiplier",
+    "Cuelist size multiplier fixed",
+    "Cuelist speed multiplier",
+    "Cuelist speed multiplier fixed",
+    "Down fade",
+    "Effect Add Seek",
+    "Effect Buddy Block Wing",
+    "Effect Double Speed",
+    "Effect Fixed Speed",
+    "Effect Flash",
+    "Effect Flash Press",
+    "Effect Flash Release",
+    "Effect Half Speed",
+    "Effect Seek",
+    "Effect Set Seek",
+    "Effect Size",
+    "Effect Speed",
+    "Effect Start",
+    "Effect Stop",
+    "Effect Stop Instant",
+    "Effect Swop",
+    "Effect Swop Press",
+    "Effect Swop Release",
+    "Effect Toggle",
+    "Effect size multiplier",
+    "Effect size multiplier fixed",
+    "Effect speed multiplier",
+    "Effect speed multiplier fixed",
+    "Encoder Blind",
+    "Encoder Explode",
+    "Encoder HighLight",
+    "Encoder Move",
+    "Encoder Range",
+    "Encoder Reset",
+    "Encoder Select",
+    "Encoder Thru",
+    "Encoder Value",
+    "Encoder Value Parameter",
+    "Encoder clear filters",
+    "Encoder select next command",
+    "Encoder select previous command",
+    "Encoder toggle filter family",
+    "Encoder toggle filter nth",
+    "FX",
+    "Fader Move",
+    "Fixture direct input",
+    "Fixture disable direct input",
+    "Flash",
+    "Flash Level",
+    "Flash Press",
+    "Flash Release",
+    "Go",
+    "Go All Loaded",
+    "Go and add timecode",
+    "Go and replace timecode",
+    "Go back",
+    "Go back instant",
+    "Go instant",
+    "Go random",
+    "Grand Master",
+    "HTP Level",
+    "Insert after",
+    "Insert before",
+    "Kill All Cuelists",
+    "LTP Level",
+    "Load",
+    "Load all cuelists in programmer",
+    "Load and Go",
+    "Load content",
+    "Load content with tracking",
+    "Mapper Size",
+    "Mapper Start",
+    "Mapper Stop",
+    "Mapper Toggle",
+    "Off",
+    "Off All cuelists",
+    "Off Instant",
+    "Off time",
+    "Off time fixed",
+    "Reset random Seed",
+    "Save",
+    "Select Window",
+    "Selection Master Fixed Size",
+    "Selection Master Size",
+    "Selection Master Start",
+    "Selection Master Stop",
+    "Selection Master Toggle",
+    "Send MIDI",
+    "Send OSC",
+    "Set Mult Static Value",
+    "Set Mult Value",
+    "Set Parameter Value",
+    "SoloPool Double Speed",
+    "SoloPool Flash",
+    "SoloPool Half Speed",
+    "SoloPool Random",
+    "SoloPool Set Fade",
+    "SoloPool Set Fade Fixed",
+    "SoloPool Set Size",
+    "SoloPool Set Speed",
+    "SoloPool Size",
+    "SoloPool Speed",
+    "SoloPool Start",
+    "SoloPool Stop",
+    "SoloPool Stop Instant",
+    "SoloPool Swop",
+    "SoloPool Tap Tempo",
+    "SoloPool Timed Flash",
+    "SoloPool Timed Swop",
+    "Stamp Flash",
+    "Stamp Size",
+    "Stamp Start",
+    "Stamp Stop",
+    "Stamp Stop Instant",
+    "Stamp Swop",
+    "Stamp Toggle",
+    "Stop All Carousels",
+    "Stop All Effects",
+    "Swop",
+    "Swop Press",
+    "Swop Release",
+    "Take selection",
+    "Timed Flash",
+    "Timed Swop",
+    "Timing Preset fixed",
+    "Timing Preset set",
+    "Toggle",
+    "Tracker Axis",
+    "Tracker Size",
+    "Tracker Start",
+    "Tracker Stop",
+    "Tracker Toggle",
+    "Trigger a control",
+    "Up fade",
+    "Use another",
+    "Virtual Button Press",
+    "Virtual Buttons Go To Page",
+    "Virtual Buttons Page Down",
+    "Virtual Buttons Page Up",
+    "Virtual Faders Go To Page",
+    "Virtual Faders Page Down",
+    "Virtual Faders Page Up",
+    "Window layout change"
+   ]
+  }
+ },
+ "required": [
+  "type"
+ ],
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Above Button Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Below Button Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Black out temp"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Black out toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Double Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Half Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Set Fade"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Set Fade Fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Set Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Set Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Stop Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Tap Tempo"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Timed Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle Timed Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle size multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle size multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle speed multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Bundle speed multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "BundleAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Button Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TapTempoMultiple.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Add Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Buddy Block Wing"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Double Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Fixed Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Flash Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Flash Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Half Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Set Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Stop Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Swop Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Swop Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel size multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel size multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel speed multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Carousel speed multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CarouselAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Chaser Fixed Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Chaser Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Chaser Tap tempo"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cross fade"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cuelist"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TapTempoMultiple.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cuelist size multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cuelist size multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cuelist speed multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Cuelist speed multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Down fade"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Add Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Buddy Block Wing"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Double Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Fixed Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Flash Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Flash Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Half Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Set Seek"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Stop Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Swop Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Swop Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect size multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect size multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect speed multiplier"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Effect speed multiplier fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EffectAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Blind"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Explode"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder HighLight"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Move"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Range"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Reset"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Select"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Thru"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Value"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder Value Parameter"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder clear filters"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder select next command"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder select previous command"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder toggle filter family"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Encoder toggle filter nth"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "EncoderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "FX"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TapTempoMultiple.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Fader Move"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Fixture direct input"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Fixture disable direct input"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Flash Level"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Flash Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Flash Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go All Loaded"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go and add timecode"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go and replace timecode"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go back"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go back instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Go random"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Grand Master"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "HTP Level"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Insert after"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Insert before"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Kill All Cuelists"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "LTP Level"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Load"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Load all cuelists in programmer"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Load and Go"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Load content"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Load content with tracking"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Mapper Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MapperAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Mapper Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MapperAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Mapper Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MapperAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Mapper Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MapperAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Off"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Off All cuelists"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Off Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Off time"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Off time fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Reset random Seed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Save"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Select Window"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Selection Master Fixed Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SelectionMasterAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Selection Master Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SelectionMasterAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Selection Master Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SelectionMasterAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Selection Master Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SelectionMasterAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Selection Master Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SelectionMasterAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Send MIDI"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InterfaceAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Send OSC"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InterfaceAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Set Mult Static Value"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MultiplicatorAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Set Mult Value"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MultiplicatorAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Set Parameter Value"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "GenericAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Double Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Half Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Random"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Set Fade"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Set Fade Fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Set Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Set Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Speed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Stop Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Tap Tempo"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Timed Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "SoloPool Timed Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "SoloPoolAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Stop Instant"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stamp Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "StampAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stop All Carousels"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Stop All Effects"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Swop Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Swop Release"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Take selection"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Timed Flash"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Timed Swop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Timing Preset fixed"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "PresetAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Timing Preset set"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "PresetAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Tracker Axis"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TrackerAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Tracker Size"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TrackerAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Tracker Start"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TrackerAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Tracker Stop"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TrackerAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Tracker Toggle"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "TrackerAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Trigger a control"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "GenericAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Up fade"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "CuelistAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Use another"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Button Press"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualButtonAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Buttons Go To Page"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualButtonAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Buttons Page Down"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualButtonAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Buttons Page Up"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualButtonAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Faders Go To Page"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Faders Page Down"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Virtual Faders Page Up"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "VirtualFaderAction.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "Window layout change"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "InputPanelAction.schema.json"
+   }
+  }
+ ]
+}

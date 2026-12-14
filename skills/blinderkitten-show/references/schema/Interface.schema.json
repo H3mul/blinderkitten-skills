@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://blinderkitten-skills.local/schema/b99/Interface.schema.json",
+ "title": "Interface (polymorphic by \"type\")",
+ "type": "object",
+ "properties": {
+  "type": {
+   "enum": [
+    "DMX",
+    "MIDI",
+    "OSC"
+   ]
+  }
+ },
+ "required": [
+  "type"
+ ],
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "DMX"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "DMXInterface.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "MIDI"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "MIDIInterface.schema.json"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "const": "OSC"
+     }
+    },
+    "required": [
+     "type"
+    ]
+   },
+   "then": {
+    "$ref": "OSCInterface.schema.json"
+   }
+  }
+ ]
+}
