@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Step 2 of schema generation: model.json (from extract_model.py) -> JSON Schema draft 2020-12 files.
+
+    emit_schema.py model.json OUT_DIR [--root-source Source/BKEngine.cpp]
+
+One file per node class (root.schema.json, <Class>.schema.json, <Class>.<member>.schema.json for anonymous containers).
+A node is an Organic UI container: {niceName, parameters:[{controlAddress,value}], containers:{short:node}, items:[node]}.
+Custom keywords: x-ref (id parameters, added by overrides), x-labels (enum label->stored key), x-source (where it came from).
+"""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from extract_model import to_short_name
+
+BASE = 'https://blinderkitten-skills.local/schema/b99/'
+GENERIC_NODE_KEYS = {
+    'niceName': {'type': 'string'}, 'shortName': {'type': 'string'}, 'editorIsCollapsed': {'type': 'boolean'},
+    'hideInEditor': {'type': 'boolean'}, 'hideInRemoteControl': {'type': 'boolean'}, 'customData': {},
+    'owned': {'type': 'boolean'}, 'removable': {'type': 'boolean'}, 'includeTriggers': {'type': 'boolean'},
+    'scripts': {}, 'viewOffset': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2},
+    'viewZoom': {'type': 'number'}, 'type': {'type': 'string'}, 'itemType': {'type': 'string'},
+}
+KIND_SCHEMA = {
+    'int': {'type': 'integer'}, 'float': {'type': 'number'}, 'bool': {'type': 'boolean'}, 'string': {'type': 'string'},
+    'enum': {'type': 'string'}, 'target': {'type': 'string'}, 'file': {'type': 'string'},
+    'point2d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2},
+    'point3d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3},
+    'color': {'type': 'integer'},
+}
+
+
+class Emitter:
+    def __init__(self, model, overrides):
+        self.m = model['classes']
+        self.defs = model['factory_defs']
+        self.ov = overrides
+        self.out = {}      # filename -> schema
+        self.unresolved = []
+
+    # --- class helpers -------------------------------------------------
+    def ancestors(self, name, seen=None):
+        """name + bases that are known classes, most-derived first."""
+        seen = seen or []
+        if name in seen or name not in self.m:
+            return seen
+        seen.append(name)
+        for b in self.m[name]['bases']:
+            b = re.sub(r'<.*', '', b).split('::')[-1]
+            self.ancestors(b, seen)
+        return seen
+
+    def nice_of(self, cls):
+        for a in self.ancestors(cls):
+            if self.m[a]['nice']:
+                return self.m[a]['nice']
+        return None
+
+    def item_class(self, cls):
+        for a in self.ancestors(cls):
+            if self.m[a]['item_type']:
+                return self.m[a]['item_type']
+        return None
+
+    def short_of(self, owner_cls, member, member_type):
+        """Container key under its parent."""
+        for a in self.ancestors(owner_cls):
+            c = self.m[a]
+            if member in c.get('member_short', {}):
+                return c['member_short'][member]
+        nice = None
+        for a in self.ancestors(owner_cls):
+            if member in self.m[a]['member_nice']:
+                nice = self.m[a]['member_nice'][member]
+                break
+        if nice is None and member_type in self.m:
+            nice = self.nice_of(member_type)
+        for a in self.ancestors(member_type) if member_type in self.m else []:
+            if self.m[a]['custom_short']:
+                return self.m[a]['custom_short']
+        if nice is None:
+            self.unresolved.append(f'nice name of {owner_cls}.{member}')
+            return None
+        return to_short_name(nice)
+
+    # --- param schema --------------------------------------------------
+    def param_entry(self, p, flags):
+        v = dict(KIND_SCHEMA[p['kind']])
+        if p['kind'] in ('int', 'float'):
+            if p.get('min') is not None and p['min'] > -2**31:
+                v['minimum'] = p['min']
+            if p.get('max') is not None and p['max'] < 2**31 - 1:
+                v['maximum'] = p['max']
+        if p.get('default') is not None and p['kind'] in ('int', 'float', 'bool', 'string'):
+            v['default'] = p['default']
+        if p['kind'] == 'enum' and p.get('options'):
+            keys = [o['key'] for o in p['options']]
+            if all(isinstance(k, str) for k in keys):
+                v['enum'] = keys
+            else:
+                v['x-dynamic-options'] = True
+        if p.get('desc'):
+            v['description'] = p['desc']
+        return {'if': {'properties': {'controlAddress': {'const': '/' + p['short']}}, 'required': ['controlAddress']},
+                'then': {'properties': {'value': v}}}
+
+    def collect_params(self, cls, member_owner=None):
+        """Savable params for cls (with inherited), excluding ones owned by child member containers."""
+        out = {}
+        for a in reversed(self.ancestors(cls)):
+            c = self.m[a]
+            for p in c['params']:
+                if p['kind'] in ('trigger',):
+                    continue
+                if (p.get('owner') or None) != member_owner:
+                    continue
+                fl = c['flags'].get(p['var'], {}) if p['var'] else {}
+                if fl.get('isSavable') is False or fl.get('isControllableFeedbackOnly') is True:
+                    continue
+                out['/' + p['short']] = (p, fl)
+        return out
+
+    def owned_members(self, cls):
+        """member names that have params added through them (anonymous container members)."""
+        s = set()
+        for a in self.ancestors(cls):
+            for p in self.m[a]['params']:
+                if p.get('owner'):
+                    s.add(p['owner'])
+        return s
+
+    # --- node emission -------------------------------------------------
+    def node(self, cls, fname, member_owner=None, title=None, member_type=None):
+        if fname in self.out:
+            return fname
+        self.out[fname] = None  # reserve (recursion guard)
+        params = self.collect_params(cls, member_owner)
+        props = dict(GENERIC_NODE_KEYS)
+        sch = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
+               'title': title or cls, 'type': 'object', 'properties': props, 'additionalProperties': False,
+               'x-source': sorted({f for a in self.ancestors(cls) for f in self.m[a]['files'] if f.endswith('.cpp')})[:2]}
+        if params:
+            addrs = sorted(params)
+            props['parameters'] = {'type': 'array', 'items': {
+                'type': 'object', 'required': ['controlAddress'],
+                'properties': {'controlAddress': {'enum': addrs}}, 'allOf': [self.param_entry(p, f) for _, (p, f) in sorted(params.items())]}}
+        else:
+            props['parameters'] = {'type': 'array', 'items': {'type': 'object'}}
+        # child containers
+        containers = {}
+        if member_owner is None:
+            for a in self.ancestors(cls):
+                c = self.m[a]
+                for mem in [x for x in c['children'] if x != 'scriptManager']:
+                    mtype = None
+                    for aa in self.ancestors(cls):
+                        if mem in self.m[aa]['members']:
+                            mtype = self.m[aa]['members'][mem]
+                            break
+                    base_t = re.sub(r'<.*', '', mtype or '').split('::')[-1]
+                    short = self.short_of(cls, mem, base_t)
+                    if short is None:
+                        continue
+                    ref = self.member_node(cls, mem, mtype)
+                    if ref:
+                        containers[short] = {'$ref': ref}
+        if containers:
+            props['containers'] = {'type': 'object', 'properties': containers, 'additionalProperties': False}
+        else:
+            props['containers'] = {'type': 'object'}
+        # manager items
+        ic = self.item_class(cls)
+        if ic and member_owner is None:
+            ref = self.item_node(ic)
+            props['items'] = {'type': 'array', 'items': {'$ref': ref} if ref else {}}
+        self.out[fname] = sch
+        return fname
+
+    def member_node(self, owner_cls, mem, mtype):
+        """Schema file for a child container member."""
+        mt = re.sub(r'<.*', '', mtype or '').split('::')[-1]
+        generic = {'ControllableContainer', 'EnablingControllableContainer', 'BaseManager', 'GenericControllableManager'}
+        if mt in self.m and mt not in ('ControllableContainer', 'EnablingControllableContainer'):
+            # BaseManager<T> member: item class T
+            m = re.match(r'BaseManager<\s*(\w+)\s*>', mtype or '')
+            if m:
+                fname = f'Manager.{m.group(1)}.schema.json'
+                if fname not in self.out:
+                    self.out[fname] = None
+                    ref = self.item_node(m.group(1))
+                    self.out[fname] = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
+                                       'title': f'Manager of {m.group(1)}', 'type': 'object',
+                                       'properties': {**GENERIC_NODE_KEYS, 'parameters': {'type': 'array'}, 'containers': {'type': 'object'},
+                                                      'items': {'type': 'array', 'items': {'$ref': ref} if ref else {}}},
+                                       'additionalProperties': False}
+                return fname
+            return self.node(mt, f'{mt}.schema.json')
+        m = re.match(r'(?:BaseManager|Manager)\s*<\s*(\w+)\s*>', mtype or '')
+        if m:
+            fname = f'Manager.{m.group(1)}.schema.json'
+            if fname not in self.out:
+                self.out[fname] = None
+                ref = self.item_node(m.group(1))
+                self.out[fname] = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + fname,
+                                   'title': f'Manager of {m.group(1)}', 'type': 'object',
+                                   'properties': {**GENERIC_NODE_KEYS, 'parameters': {'type': 'array'}, 'containers': {'type': 'object'},
+                                                  'items': {'type': 'array', 'items': {'$ref': ref} if ref else {}}},
+                                   'additionalProperties': False}
+            return fname
+        if mt in generic or mt == '' or mt not in self.m:
+            # anonymous container: params added through it belong here
+            fname = f'{owner_cls}.{mem}.schema.json'
+            return self.node(owner_cls, fname, member_owner=mem, title=f'{owner_cls}.{mem}')
+        return None
+
+    def item_node(self, ic):
+        if ic not in self.m:
+            return None
+        fname = f'{ic}.schema.json'
+        self.node(ic, fname)
+        return fname
+
+
+def main():
+    model = json.load(open(sys.argv[1]))
+    outdir = sys.argv[2]
+    em = Emitter(model, {})
+    # root: managers registered on the engine
+    src = open(os.path.join(sys.argv[3], 'Source/BKEngine.cpp')).read()
+    roots = re.findall(r'addChildControllableContainer\(\s*(\w+)::getInstance\(\)\s*\)', src)
+    props, req = {}, []
+    for mgr in roots:
+        if mgr not in em.m:
+            continue
+        nice = em.nice_of(mgr)
+        short = em.m[mgr]['custom_short'] or to_short_name(nice or mgr)
+        fname = em.node(mgr, f'{mgr}.schema.json')
+        props[short] = {'$ref': fname}
+    root = {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': BASE + 'root.schema.json',
+            'title': 'BlinderKitten show file (.olga)', 'type': 'object',
+            'properties': {'metaData': {'type': 'object'}, 'projectSettings': {'type': 'object'}, 'layout': {'type': 'object'},
+                           'dashboardManager': {'type': 'object'}, 'parrots': {'type': 'object'}, **props},
+            'additionalProperties': False}
+    em.out['root.schema.json'] = root
+    os.makedirs(outdir, exist_ok=True)
+    for f, s in em.out.items():
+        if s is None:
+            print('UNFILLED', f)
+            continue
+        with open(os.path.join(outdir, f), 'w') as fh:
+            json.dump(s, fh, indent=1)
+    print(len(em.out), 'schema files;', len(set(em.unresolved)), 'unresolved names')
+    for u in sorted(set(em.unresolved))[:30]:
+        print('  unresolved:', u)
+
+
+if __name__ == '__main__':
+    main()
