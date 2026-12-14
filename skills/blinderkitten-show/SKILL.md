@@ -35,6 +35,7 @@ Run `python3 scripts/bk.py --help`. Orientation first, then change, then verify:
 | What can I set | `tree Cuelist`, `schema Cue` (one class, compact), `schema Cue --json` |
 | Create / change / delete | `add SHOW PATH --name N --set /addr=value`, `set`, `del` |
 | Safe id / name change | `renumber SHOW preset 3 30`, `rename SHOW 'fixtureType/@Bar' 'Wash Bar'` |
+| Valid channel types in this show | `channeltypes SHOW` |
 | Check | `lint SHOW` (schema, duplicate ids, dangling references), `refs SHOW --to group`, `diff A B` |
 
 Paths: `ROOTKEY/seg/seg`: plain segment = child container; `@name`, `@#12` (by /id), `@[0]` (by index) = item of the current manager. Values: JSON if it parses, else a string; `@group:Name` becomes that group's id (or `/shortName` for path-referenced objects like fixture types and interfaces). Every write is validated, backed up to `SHOW.bak`, and refused if it introduces a problem; `--dry-run` previews.
