@@ -2,7 +2,6 @@
  "_doc": "Maintainer-reviewed corrections for what static extraction cannot see. Every entry needs a reason; re-check on tag bump.",
  "open_containers": {
   "DMXInterface": "child container per DMX device type (artNet, openDMX, ...) is created at runtime by setCurrentDMXDevice",
-  "VirtualFaderCol": "slider container is created by the manager that owns the column, not in the constructor",
   "Programmer": "container with custom short name 'commandLIne' (upstream spelling) is added outside the constructor"
  },
  "not_refs": {

@@ -294,14 +294,14 @@
     "aboveButtons": {
      "$ref": "BaseManagerButton.schema.json"
     },
-    "fader": {
+    "virtualFaderSlider": {
      "$ref": "VirtualFaderSlider.schema.json"
     },
     "belowButtons": {
      "$ref": "BaseManagerButton.schema.json"
     }
    },
-   "additionalProperties": true
+   "additionalProperties": false
   }
  },
  "additionalProperties": false,

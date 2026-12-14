@@ -80,7 +80,8 @@ class Emitter:
             if member in c.get('member_short', {}):
                 return c['member_short'][member]
         nice = None
-        for a in self.ancestors(owner_cls):
+        takes_params = member_type in self.m and self.m[member_type].get('ctor_arg0') == 'var'   # VirtualFaderSlider(var params): "Fader" is not its name
+        for a in ([] if takes_params else self.ancestors(owner_cls)):
             if member in self.m[a]['member_nice']:
                 nice = self.m[a]['member_nice'][member]
                 break

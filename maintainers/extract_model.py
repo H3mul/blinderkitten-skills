@@ -153,6 +153,7 @@ class Cls:
         self.itemDataType = None
         self.custom_short = None
         self.flags = {}        # member -> {savable,feedbackOnly}
+        self.ctor_arg0 = None    # type of the first ctor parameter (a `var params` ctor does not take a nice name)
         self.ctor_defaults = {}  # ctor parameter -> literal default declared in the header
 
     def to_json(self):
@@ -240,6 +241,8 @@ def parse_ctors(files, classes):
             c.files.add(p)
             args_text, end = find_call_args(t, m.end())
             arg_defaults = dict(c.ctor_defaults)
+            am0 = re.match(r'\s*(?:const\s+)?([\w:]+)', args_text)
+            c.ctor_arg0 = am0.group(1) if am0 else None
             for ap in split_args(args_text):
                 am = re.match(r'.*?(\w+)\s*=\s*(.+)$', ap, re.S)
                 if am and literal(am.group(2))[1]:
