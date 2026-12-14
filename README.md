@@ -6,7 +6,18 @@ Agent skill for building and editing [BlinderKitten](https://github.com/norbertr
 - `skills/blinderkitten-show/` is the whole skill (Agent Skills layout: `SKILL.md`, `references/`, `scripts/`, `assets/`).
 - `maintainers/extract_schema.py` regenerates the schema from a checked-out tag. Not needed at use time.
 
-Status: Tier 0 in progress (schema extractor, then generic `bk.py`). Design lives in the `bk-skills-repo` OpenSpec change (`blinderkitten` store).
+## Install
+
+Claude Code (marketplace):
+
+```
+/plugin marketplace add H3mul/blinderkitten-skills
+/plugin install blinderkitten-skills@blinderkitten-skills
+```
+
+Other agents that read Agent Skills folders (OpenCode, Codex/ChatGPT): copy or symlink `skills/blinderkitten-show/` into the agent's skills directory. The folder is self-contained (schema, references, `scripts/bk.py`). `bk.py` needs Python 3; `pip install jsonschema` enables schema validation in `lint`.
+
+Status: Tier 0 built (schema extractor, generic `bk.py`, cross-references, skill text with tested recipes). Design lives in the `bk-skills-repo` OpenSpec change (`blinderkitten` store). Not yet verified: marketplace install from GitHub, OpenCode/ChatGPT loading, and any recipe running inside BlinderKitten itself.
 
 ## Use (Tier 0)
 
@@ -21,6 +32,8 @@ bk.py renumber show.olga preset 3 30  # rewrites every reference to it
 bk.py rename show.olga 'fixtureType/@Bar 4' 'Wash Bar'   # path refs use the short name
 bk.py lint show.olga                  # needs `pip install jsonschema` for schema validation
 ```
+
+Updating to a new BlinderKitten tag: check it out with its submodules, run `maintainers/build_schema.sh <checkout>`, read `skills/blinderkitten-show/references/schema/DRIFT.txt`, run the tests (recipes fail where a parameter disappeared).
 
 Tests: `BK_CHECKOUT=/path/to/BlinderKitten-1.0.1b99 python3 -m unittest discover -s tests`
 Regenerate the schema: `maintainers/build_schema.sh /path/to/BlinderKitten-<tag>` (submodule `juce_organicui` initialised).

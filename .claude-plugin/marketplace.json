@@ -1,0 +1,11 @@
+{
+  "name": "blinderkitten-skills",
+  "owner": { "name": "H3mul" },
+  "plugins": [
+    {
+      "name": "blinderkitten-skills",
+      "source": "./",
+      "description": "Build and edit BlinderKitten show files (.olga) by script, grounded in a schema generated from the upstream source: MIDI mapping, virtual controls, cuelists, effects, patching, presets, fixture types."
+    }
+  ]
+}

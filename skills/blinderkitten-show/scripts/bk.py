@@ -17,6 +17,7 @@ Commands (every mutating command writes only if lint of the touched file passes;
   set SHOW PATH --set /addr=value ...   change parameters (default-valued entries are dropped)
   del SHOW PATH                         delete an item
   lint SHOW                             schema validation (if jsonschema is installed) + duplicate ids
+  channeltypes SHOW                     valid /channelType paths in this show (family/channelTypes/type)
   refs SHOW [--to MANAGER]              every id/name reference in the show and what it points at
   renumber SHOW MANAGER OLD NEW         change an item's /id and rewrite every reference to it
   rename SHOW PATH NEWNAME              change niceName and rewrite path references (/shortName) to it
@@ -575,16 +576,45 @@ def dangling(data, sch):
         to, v = r['to'], r['value']
         if to not in cache:
             iref, items = root_items(data, sch, to)
-            cache[to] = ({item_id(i, sch, iref) for i in items}, {to_short_name(str(i.get('niceName', ''))) for i in items})
+            cache[to] = ({item_id(i, sch, iref) for i in items}, {to_short_name(str(i.get('niceName', ''))).lower() for i in items})
         ids, shorts = cache[to]
         if r['by'] == 'id':
             if isinstance(v, (int, float)) and v > 0 and v not in ids:
                 out.append(f'{r["where"]} {r["addr"]}={v}: no {to} with id {v}')
         elif isinstance(v, str) and v.strip('/'):
             first = v.strip('/').split('/')[0]
-            if first not in shorts:
+            if first.lower() not in shorts:
                 out.append(f'{r["where"]} {r["addr"]}={v!r}: no {to} item named "{first}" (paths use the short name of niceName)')
     return out
+
+
+def channel_type_paths(data):
+    """{'/color/channelTypes/red': 'Red', ...} for the families defined in the show (paths use short names)."""
+    out = {}
+    for fam in data.get('channelFamilies', {}).get('items', []):
+        fs = to_short_name(fam.get('niceName', ''))
+        for ct in fam.get('containers', {}).get('channelTypes', {}).get('items', []):
+            out[f'/{fs}/channelTypes/{to_short_name(ct.get("niceName", ""))}'] = ct.get('niceName')
+    return out
+
+
+def bad_channel_types(data, sch):
+    """/channelType values that name no channel type of this show (skipped when the show defines no families)."""
+    paths = channel_type_paths(data)
+    lower = {k.lower() for k in paths}      # case-insensitive: older saves spell short names differently (pTSpeed vs ptSpeed)
+    if not paths:
+        return []
+    out = []
+    for where, inst, snode in walk_nodes(data, sch):
+        p = param_get(inst, '/channelType')
+        if p and isinstance(p.get('value'), str) and p['value'] and p['value'].lower() not in lower:
+            out.append(f'{where} /channelType={p["value"]!r}: no such channel type in this show (see `bk.py channeltypes`)')
+    return out
+
+
+def cmd_channeltypes(a, sch):
+    for path, name in channel_type_paths(Show(a.show).data).items():
+        print(f'{path}\t{name}')
 
 
 def schema_errors(data, sch):
@@ -607,7 +637,7 @@ def schema_errors(data, sch):
 
 
 def lint(data, sch):
-    problems = duplicates(data, sch) + dangling(data, sch)
+    problems = duplicates(data, sch) + dangling(data, sch) + bad_channel_types(data, sch)
     se = schema_errors(data, sch)
     if se is None:
         print('note: jsonschema not installed, schema validation skipped (pip install jsonschema)', file=sys.stderr)
@@ -757,6 +787,7 @@ def main(argv=None):
     p = sp.add_parser('lint'); p.add_argument('show'); p.add_argument('--limit', type=int, default=40); p.set_defaults(f=cmd_lint)
     p = sp.add_parser('renumber'); p.add_argument('show'); p.add_argument('manager'); p.add_argument('old'); p.add_argument('new'); mut(p); p.set_defaults(f=cmd_renumber)
     p = sp.add_parser('rename'); p.add_argument('show'); p.add_argument('path'); p.add_argument('newname'); mut(p); p.set_defaults(f=cmd_rename)
+    p = sp.add_parser('channeltypes'); p.add_argument('show'); p.set_defaults(f=cmd_channeltypes)
     p = sp.add_parser('refs'); p.add_argument('show'); p.add_argument('--to'); p.set_defaults(f=cmd_refs)
     p = sp.add_parser('diff'); p.add_argument('a'); p.add_argument('b'); p.set_defaults(f=cmd_diff)
     a = ap.parse_args(argv)

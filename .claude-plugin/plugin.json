@@ -1,0 +1,6 @@
+{
+  "name": "blinderkitten-skills",
+  "description": "Build and edit BlinderKitten show files (.olga) by script, grounded in a schema generated from the upstream source: MIDI mapping, virtual controls, cuelists, effects, patching, presets, fixture types.",
+  "version": "0.1.0",
+  "author": { "name": "H3mul" }
+}
