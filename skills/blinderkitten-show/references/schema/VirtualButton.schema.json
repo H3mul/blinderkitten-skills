@@ -200,7 +200,12 @@
       "then": {
        "properties": {
         "value": {
-         "type": "integer",
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4,
          "description": "Custom color in VirtualButton grid"
         }
        }

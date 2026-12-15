@@ -129,7 +129,12 @@
       "then": {
        "properties": {
         "value": {
-         "type": "integer",
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4,
          "description": "Text color for your current cue"
         }
        }
@@ -171,7 +176,12 @@
       "then": {
        "properties": {
         "value": {
-         "type": "integer",
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4,
          "description": "Text color for your next cue"
         }
        }

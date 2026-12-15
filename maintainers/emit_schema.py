@@ -24,7 +24,11 @@ KIND_SCHEMA = {
     'enum': {'type': 'string'}, 'target': {'type': 'string'}, 'file': {'type': 'string'},
     'point2d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2},
     'point3d': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 3, 'maxItems': 3},
-    'color': {'type': 'integer'}, 'string-pair': {'type': 'array', 'items': {'type': 'string'}, 'minItems': 2, 'maxItems': 2},
+    # ColorParameter serializes as [r, g, b, a] floats in 0..1, not the packed int the ctor's
+    # addColorParameter(..., juce::Colour default) signature implies. Confirmed against real
+    # show files (values BlinderKitten itself wrote), not just static extraction.
+    'color': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 4, 'maxItems': 4},
+    'string-pair': {'type': 'array', 'items': {'type': 'string'}, 'minItems': 2, 'maxItems': 2},
 }
 
 

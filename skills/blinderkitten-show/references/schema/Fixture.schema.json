@@ -131,7 +131,12 @@
       "then": {
        "properties": {
         "value": {
-         "type": "integer"
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4
         }
        }
       }
@@ -353,7 +358,12 @@
       "then": {
        "properties": {
         "value": {
-         "type": "integer"
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 4,
+         "maxItems": 4
         }
        }
       }
