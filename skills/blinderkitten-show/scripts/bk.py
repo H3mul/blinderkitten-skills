@@ -324,10 +324,30 @@ def cmd_summary(a, sch):
 
 def cmd_find(a, sch):
     show = Show(a.show)
-    items = show.data.get(a.manager, {}).get('items', [])
-    iref = sch.item_ref(sch.resolve(sch.root()['properties'][a.manager]))
+    inst, snode, _, _ = walk(show, sch, a.manager)
+
+    if a.recursive:
+        name_l = a.name.lower() if a.name else None
+        id_v = parse_value(a.id) if a.id is not None else None
+        for where, it, _ in walk_from(inst, snode, a.manager, sch):
+            if it is inst or 'niceName' not in it:
+                continue   # the starting node itself, and plain containers (managers), are not matches
+            if name_l and name_l not in str(it.get('niceName')).lower():
+                continue
+            # id is matched on the item's own explicit /id only (no default/x-ref resolution,
+            # since the enclosing manager isn't tracked through a recursive walk); good enough
+            # for a quick lookup, use `get` on the printed path for the fully-resolved id.
+            i = item_id(it)
+            if id_v is not None and i != id_v:
+                continue
+            print(f'{where}  id={i} {it.get("niceName")!r}')
+        return
+
+    iref = sch.item_ref(snode)
+    if iref is None:
+        raise BKError(f'{a.manager}: not a manager (no items); use --recursive to search its subtree')
     item_id_ = lambda i: item_id(i, sch, iref)
-    for n, i in enumerate(items):
+    for n, i in enumerate(inst.get('items', [])):
         if a.name and a.name.lower() not in str(i.get('niceName')).lower():
             continue
         if a.id is not None and item_id_(i) != parse_value(a.id):
@@ -519,29 +539,33 @@ def to_short_name(nice):
     return ''.join(out)
 
 
+def walk_from(inst, snode, where, sch):
+    """Yield (where, instance, schema node) for INST/SNODE and everything nested under it
+    (sub-containers and, recursively, items of any manager found along the way)."""
+    yield where, inst, snode
+    for k, ch in sch.children(snode).items():
+        if k in inst.get('containers', {}):
+            yield from walk_from(inst['containers'][k], sch.resolve(ch), f'{where}/{k}', sch)
+    iref = sch.item_ref(snode)
+    if iref is not None:
+        for n, it in enumerate(inst.get('items', [])):
+            try:
+                cs = sch.concrete(iref, it)
+            except BKError:
+                continue
+            yield from walk_from(it, cs, f'{where}/@[{n}]', sch)
+
+
 def walk_nodes(data, sch):
     """Yield (where, instance, schema node) for every container and item in the show."""
-    def rec(inst, snode, where):
-        yield where, inst, snode
-        for k, ch in sch.children(snode).items():
-            if k in inst.get('containers', {}):
-                yield from rec(inst['containers'][k], sch.resolve(ch), f'{where}/{k}')
-        iref = sch.item_ref(snode)
-        if iref is not None:
-            for n, it in enumerate(inst.get('items', [])):
-                try:
-                    cs = sch.concrete(iref, it)
-                except BKError:
-                    continue
-                yield from rec(it, cs, f'{where}/@[{n}]')
     for k, ref in sch.root()['properties'].items():
         if '$ref' in ref and isinstance(data.get(k), dict):
-            yield from rec(data[k], sch.resolve(ref), k)
+            yield from walk_from(data[k], sch.resolve(ref), k, sch)
     ps = sch.root()['properties'].get('projectSettings', {}).get('properties', {}).get('containers', {}).get('properties', {})
     for k, ref in ps.items():
         c = data.get('projectSettings', {}).get('containers', {}).get(k)
         if isinstance(c, dict):
-            yield from rec(c, sch.resolve(ref), f'projectSettings/{k}')
+            yield from walk_from(c, sch.resolve(ref), f'projectSettings/{k}', sch)
 
 
 def iter_refs(data, sch):
@@ -782,7 +806,11 @@ def main(argv=None):
         p.add_argument('--set', action='append', default=[], metavar='/addr=value')
 
     p = sp.add_parser('summary'); p.add_argument('show'); p.add_argument('--limit', type=int, default=12); p.set_defaults(f=cmd_summary)
-    p = sp.add_parser('find'); p.add_argument('show'); p.add_argument('manager'); p.add_argument('--name'); p.add_argument('--id'); p.set_defaults(f=cmd_find)
+    p = sp.add_parser('find'); p.add_argument('show')
+    p.add_argument('manager', help='a root manager name, or any nested path accepted by get/set (e.g. "2dPlans/@Stage/paths")')
+    p.add_argument('--name'); p.add_argument('--id')
+    p.add_argument('-r', '--recursive', action='store_true', help='search the whole subtree under PATH, not just its direct items')
+    p.set_defaults(f=cmd_find)
     p = sp.add_parser('get'); p.add_argument('show'); p.add_argument('path'); p.add_argument('--raw', action='store_true'); p.set_defaults(f=cmd_get)
     p = sp.add_parser('schema'); p.add_argument('show_or_class'); p.add_argument('path', nargs='?'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_schema)
     p = sp.add_parser('tree'); p.add_argument('name', help='class, e.g. Cuelist, or a root manager class'); p.add_argument('--depth', type=int, default=4); p.set_defaults(f=cmd_tree)
