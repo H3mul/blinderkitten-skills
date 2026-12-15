@@ -2,7 +2,7 @@
 
 Collected from earlier scripted edits and from the save/load code.
 
-1. **Olga overwrites the file on save.** Open with unsaved/stale state, a save clobbers the scripted edit (happened twice). Close without saving, edit, reopen. `bk.py` refuses to write when it sees the app running (`--force` overrides).
+1. **A save in Olga overwrites the file**, but only when it actually happens — the app being open is not itself a hazard, so `bk.py` only guards against a save that already occurred (file's mtime changed since it was read; `--force` overrides). If the user mentions an edit made in the app that isn't on disk yet, that's because they haven't saved, not because `bk.py` needs the app closed first.
 2. **Wrong keys load silently as defaults.** A mistyped `controlAddress` is ignored by the app; only `lint` (schema) notices. Never skip lint.
 3. **Ids are renumbered by users in the UI** and by you if you use `renumber`. Do not remember ids across sessions: resolve by name (`@"Name"`, `@group:Name`) each time. Preset ids changed by hand (Red 22 → 19) broke saved scripts before.
 4. **Default omission**: reading a show, an absent `/id` is 1, an absent `/value` is 0. Reading raw JSON and comparing to a number fails on the first item. Use `bk.py get` (defaults filled in).

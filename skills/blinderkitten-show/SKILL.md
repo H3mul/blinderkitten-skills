@@ -23,7 +23,7 @@ Rules that prevent silent corruption (details in `references/file-format.md`):
 2. **Enum values are the option label** exactly as shown in the UI (`"Immediate"`), never an index. Enums have no default: they are always written.
 3. **Refer by name, not remembered id.** Ids are user-renumbered. Use `@"Name"`, `@group:Name`; renumber/rename only with `bk.py renumber|rename`, which rewrite every referrer.
 4. **Items with an `/id`**: new id is max+1 in that manager (done by `add`); `niceName` is `"<id> - <name>"` and `/name` holds the plain name (done by `add`).
-5. **Never write while BlinderKitten is open on the file**: it overwrites the file when saving. Close without saving, edit, reopen.
+5. **BlinderKitten can stay open while you edit the file.** It only overwrites the file when the user hits save — if they don't save, your scripted edit is safe on disk. Only a save in the app clobbers it (and only from that point on): if that happens, redo the edit against the newly-saved file. Autosave (`<name>_autosave/autosave_N.olga`) is a separate file the app writes periodically on its own and is never the one `bk.py` reads or writes — ignore it unless you're specifically trying to recover unsaved in-app state the user describes but that isn't reflected in the main file yet.
 
 ## Tool: `scripts/bk.py` (Python 3; `pip install jsonschema` for full lint — if plain `pip install` refuses with an "externally managed environment"/no-venv error, try `pip install --break-system-packages jsonschema` or `uv pip install --system jsonschema`)
 
@@ -57,7 +57,7 @@ Paths: `ROOTKEY/seg/seg`: plain segment = child container; `@name`, `@#12` (by /
 
 ## Workflow
 
-1. Close the show in BlinderKitten. `cp show.olga show.orig.olga`.
+1. `cp show.olga show.orig.olga` (BlinderKitten can stay open, see rule 5 above).
 2. `summary` and `find`/`find --recursive` to see names, ids, and nested items; `tree`/`schema` for the class you are about to create.
 3. Make changes with `add/set/del/renumber/rename`; prefer several small commands to one hand-edited JSON. For more than a handful of similar items, use the Python-library bulk pattern (`references/patch-remap.md`) instead of a shell loop, not just for speed — see that file for why.
 4. `lint SHOW`, then `diff show.orig.olga SHOW` and report the diff to the user.

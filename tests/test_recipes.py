@@ -20,7 +20,7 @@ def make(md):
         show = os.path.join(d, 'show.olga')
         open(show, 'w').write('{}')
         script = f'set -e\nbk() {{ {sys.executable} -I {BK} "$@"; }}\nexport SHOW={show}\nexport BKDIR={os.path.dirname(BK)}\n' + '\n'.join(blocks) + '\nbk lint "$SHOW"\n'
-        r = subprocess.run(['sh', '-c', script], capture_output=True, text=True, env={**os.environ, 'BK_NO_RUNNING_CHECK': '1'})
+        r = subprocess.run(['sh', '-c', script], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, f'{md}\n--- stdout\n{r.stdout[-1500:]}\n--- stderr\n{r.stderr[-1500:]}')
     return t
 

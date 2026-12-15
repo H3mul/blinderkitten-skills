@@ -105,29 +105,16 @@ class Show:
         self.data = json.loads(self.raw)
 
     def save(self, force=False):
+        # BlinderKitten only touches the file on an explicit save in the app, not just by being
+        # open; this mtime check is what actually catches that (not a process-running check).
         if os.stat(self.path).st_mtime_ns != self.mtime and not force:
             raise BKError(f'{self.path} changed on disk since it was read; reload (Olga may have saved). --force to override')
-        if running_olga() and not force:
-            raise BKError('BlinderKitten/Olga appears to be running; it overwrites the file on save. Close it without saving, or --force')
         shutil.copy2(self.path, self.path + '.bak')
         text = json.dumps(self.data)
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(self.path)), suffix='.tmp')
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
             f.write(text)
         os.replace(tmp, self.path)
-
-
-def running_olga():
-    if os.environ.get('BK_NO_RUNNING_CHECK'):   # used by the recipe tests only
-        return False
-    try:
-        if os.name == 'nt':
-            out = subprocess.run(['tasklist'], capture_output=True, text=True).stdout.lower()
-        else:
-            out = subprocess.run(['ps', '-A', '-o', 'comm='], capture_output=True, text=True).stdout.lower()
-        return 'blinderkitten' in out
-    except Exception:
-        return False
 
 
 def param_get(node, addr):
