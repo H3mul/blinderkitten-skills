@@ -665,11 +665,17 @@ def schema_errors(data, sch):
     return errs
 
 
+_warned_missing_jsonschema = False
+
+
 def lint(data, sch):
     problems = duplicates(data, sch) + dangling(data, sch) + bad_channel_types(data, sch)
     se = schema_errors(data, sch)
     if se is None:
-        print('note: jsonschema not installed, schema validation skipped (pip install jsonschema)', file=sys.stderr)
+        global _warned_missing_jsonschema
+        if not _warned_missing_jsonschema:
+            print('note: jsonschema not installed, full schema validation skipped for this whole run (pip install jsonschema)', file=sys.stderr)
+            _warned_missing_jsonschema = True
     else:
         problems += se
     return problems

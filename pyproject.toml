@@ -1,0 +1,8 @@
+[project]
+name = "blinderkitten-skills"
+version = "0.1.0"
+description = "Build and edit BlinderKitten show files (.olga) by script, grounded in a schema generated from the upstream source."
+requires-python = ">=3.9"
+dependencies = [
+    "jsonschema>=4.0",
+]

@@ -25,7 +25,7 @@ Rules that prevent silent corruption (details in `references/file-format.md`):
 4. **Items with an `/id`**: new id is max+1 in that manager (done by `add`); `niceName` is `"<id> - <name>"` and `/name` holds the plain name (done by `add`).
 5. **Never write while BlinderKitten is open on the file**: it overwrites the file when saving. Close without saving, edit, reopen.
 
-## Tool: `scripts/bk.py` (Python 3; `pip install jsonschema` for full lint)
+## Tool: `scripts/bk.py` (Python 3; `pip install jsonschema` for full lint — if plain `pip install` refuses with an "externally managed environment"/no-venv error, try `pip install --break-system-packages jsonschema` or `uv pip install --system jsonschema`)
 
 Run `python3 scripts/bk.py --help`. Orientation first, then change, then verify:
 
