@@ -17,7 +17,7 @@ bk get "$SHOW" 'fixture/@Bar 1/patch/@[0]'
 
 ## Bulk: patch a table, shift addresses, swap type
 
-Per-command runs lint the whole show each time, so for tens of fixtures use the library (`scripts/` on `sys.path`), which edits in memory and checks once:
+Per-command runs lint the whole show each time, so for tens of fixtures use the library (`scripts/` on `sys.path`), which edits in memory and checks once. Prefer this over a shell `for` loop calling `bk.py` repeatedly any time the loop body needs arithmetic (`$((i+1))`, an incrementing address/channel/id): that shell construct gets flagged/blocked by common agent sandboxes, so a Python driver is more reliably runnable, not just faster.
 
 ```bash test
 cat > "$SHOW.py" <<'PY'

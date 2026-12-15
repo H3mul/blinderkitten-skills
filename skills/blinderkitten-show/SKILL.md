@@ -59,7 +59,7 @@ Paths: `ROOTKEY/seg/seg`: plain segment = child container; `@name`, `@#12` (by /
 
 1. Close the show in BlinderKitten. `cp show.olga show.orig.olga`.
 2. `summary` and `find`/`find --recursive` to see names, ids, and nested items; `tree`/`schema` for the class you are about to create.
-3. Make changes with `add/set/del/renumber/rename`; prefer several small commands to one hand-edited JSON.
+3. Make changes with `add/set/del/renumber/rename`; prefer several small commands to one hand-edited JSON. For more than a handful of similar items, use the Python-library bulk pattern (`references/patch-remap.md`) instead of a shell loop, not just for speed — see that file for why.
 4. `lint SHOW`, then `diff show.orig.olga SHOW` and report the diff to the user.
 5. State plainly that nothing was run in the app: recipes are validated against the schema, not executed by BlinderKitten.
 
