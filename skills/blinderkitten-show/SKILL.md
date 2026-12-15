@@ -31,7 +31,7 @@ Run `python3 scripts/bk.py --help`. Orientation first, then change, then verify:
 
 | Need | Command |
 |---|---|
-| What is in the show | `summary SHOW`, `find SHOW cuelist --name Main`, `get SHOW 'cuelist/@Main'` |
+| What is in the show | `summary SHOW`, `find SHOW cuelist --name Main`, `find SHOW '2dPlans/@Stage/paths' -r --name Par` (nested path, whole subtree), `get SHOW 'cuelist/@Main'` |
 | What can I set | `tree Cuelist`, `schema Cue` (one class, compact), `schema Cue --json` |
 | Create / change / delete | `add SHOW PATH --name N --set /addr=value`, `set`, `del` |
 | Safe id / name change | `renumber SHOW preset 3 30`, `rename SHOW 'fixtureType/@Bar' 'Wash Bar'` |
@@ -58,7 +58,7 @@ Paths: `ROOTKEY/seg/seg`: plain segment = child container; `@name`, `@#12` (by /
 ## Workflow
 
 1. Close the show in BlinderKitten. `cp show.olga show.orig.olga`.
-2. `summary` and `find` to see names and ids; `tree`/`schema` for the class you are about to create.
+2. `summary` and `find`/`find --recursive` to see names, ids, and nested items; `tree`/`schema` for the class you are about to create.
 3. Make changes with `add/set/del/renumber/rename`; prefer several small commands to one hand-edited JSON.
 4. `lint SHOW`, then `diff show.orig.olga SHOW` and report the diff to the user.
 5. State plainly that nothing was run in the app: recipes are validated against the schema, not executed by BlinderKitten.
