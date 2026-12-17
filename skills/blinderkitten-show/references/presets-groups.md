@@ -24,3 +24,15 @@ bk get "$SHOW" 'preset/@#30'
 Lint refuses a selection whose first or last id is **explicitly** set to a nonexistent fixture (create fixtures first) — it does not catch a selection left at its schema defaults (`/targetType`/`/id` never written, so effectively "fixture 0"). A selection or value the app created but you (or the user) never finished configuring in the GUI looks like a normal item and passes `lint` clean, but does nothing: check `bk.py get` on the selection/value itself for a missing `/valueType` or default `/id`/`/targetType`, not just that the item exists, when a command appears to have no effect.
 Check: `bk.py lint`, then `bk.py get SHOW 'preset/@Red/subfixtures/@[0]'`.
 Unverified in the app: how a preset behaves for fixtures lacking a listed channel type (the app ignores them).
+
+## Turning an existing raw-id selection into a group
+
+An effect row, a carousel row and a cue command each got their own `CommandSelection` with the same raw fixture range (`/id=1 /thru=true /lastID=10`), built before a shared group existed. Create the group with that same range, then repoint each existing selection at it in place — `add` is not needed again, `set` the selection item itself:
+
+```bash test
+bk add "$SHOW" group --name Aurora
+bk add "$SHOW" 'group/@Aurora/selections' --set /targetType=Fixture --set /id=1 --set /thru=true --set /lastID=4
+bk set "$SHOW" 'effect/@Pulse/curves/@[0]/selections/@[0]' --set /targetType=Group --set '/id=@group:Aurora' --set /thru=false --set /lastID=0
+```
+
+Clear `/thru` and `/lastID` on each repointed selection — they are leftover range fields from the raw selection and are ignored for `targetType=Group`, but leaving them set is confusing when reading the file back. Membership is now editable in one place (the group) instead of duplicated across every selection.
