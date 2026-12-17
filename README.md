@@ -8,14 +8,31 @@ Agent skill for building and editing [BlinderKitten](https://github.com/norbertr
 
 ## Install
 
-Claude Code (marketplace):
+Claude Code, interactively (slash commands):
 
 ```
 /plugin marketplace add H3mul/blinderkitten-skills
 /plugin install blinderkitten-skills@blinderkitten-skills
 ```
 
+Claude Code, from a shell (same effect, for scripting/CI):
+
+```
+claude plugin marketplace add H3mul/blinderkitten-skills
+claude plugin install blinderkitten-skills@blinderkitten-skills
+```
+
 Other agents that read Agent Skills folders (OpenCode, Codex/ChatGPT): copy or symlink `skills/blinderkitten-show/` into the agent's skills directory. The folder is self-contained (schema, references, `scripts/bk.py`). `bk.py` needs Python 3; `pip install jsonschema` enables schema validation in `lint`.
+
+### Reinstall / force update
+
+Claude Code caches a marketplace plugin's files; pulling a new commit with `marketplace update` alone does not always refresh an already-installed plugin's cache. To force a clean reinstall:
+
+```
+claude plugin uninstall blinderkitten-skills@blinderkitten-skills && rm -rf ~/.claude/plugins/cache/blinderkitten-skills/blinderkitten-skills && claude plugin marketplace update blinderkitten-skills && claude plugin install blinderkitten-skills@blinderkitten-skills
+```
+
+Restart Claude Code (or start a new session) afterwards — plugin changes apply on the next session, not the current one.
 
 Status: Tier 0 built (schema extractor, generic `bk.py`, cross-references, skill text with tested recipes). Design lives in the `bk-skills-repo` OpenSpec change (`blinderkitten` store). Not yet verified: marketplace install from GitHub, OpenCode/ChatGPT loading, and any recipe running inside BlinderKitten itself.
 
