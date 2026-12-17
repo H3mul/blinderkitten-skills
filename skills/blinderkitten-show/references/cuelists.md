@@ -13,6 +13,8 @@ cuelist/@L
 
 BlinderKitten records **commands, not DMX snapshots**: a cue says "group FOH, channel type intensity = 0.8". Tracking (`/tracking` on the cuelist: `None`, `Cuelist order`, `Call order`) decides whether values persist into later cues.
 
+**Fading out when nothing drives a channel**: going to a cue (or leaving the cuelist) that no longer sets a channel releases it — and that release fades using the cuelist's own `/offTime` ("Default fade time used to off the cuelist"), not the leaving cue's `/timing/htpOutFade`. `/offTime` defaults to 0 (instant), so a blackout cue with no explicit command on a channel will snap that channel to 0 until you raise `/offTime`. Confirmed against the app: a cuelist left at `/offTime=0` snapped despite per-cue/per-command fades being set elsewhere.
+
 Facts to respect:
 - `/valueType` is an enum with no default: always set it (`Raw Values`, `Preset`, `Release`). `Release` clears the channel. Raw: `/channelType` path (`/dimmer/channelTypes/intensity`; the family and type must exist in `channelFamilies`) and `/value` 0..1 (0 is omitted by design). Preset: `/idFrom` (and `/idTo` with `/thru`) is a preset id; `--set /idFrom=@preset:Red` resolves the name.
 - A selection's `/id` is a fixture id or group id depending on `/targetType`; `lint` checks it against the right manager.
