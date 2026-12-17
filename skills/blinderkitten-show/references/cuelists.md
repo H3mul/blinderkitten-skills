@@ -22,6 +22,7 @@ Facts to respect:
 - `--name` on a cue sets only `niceName`; cues have no `/name`.
 - Chaser, timecode, conductor and move-in-black are separate containers (`bk.py tree Cuelist`); take their parameters from `schema`.
 - Cuelist level masters (`/htpLevel`, `/ltpLevel`, `/flashLevel`) are what virtual faders drive; a stored `/htpLevel` is a saved fader position.
+- A `tasks`/`tasksOff` Task's `/targetID` accepts the same `@manager:Name` shorthand as other references: `--set '/targetID=@effect:Aurora'`, `@carousel:Name`, `@cuelist:Name` all resolve to the right id.
 
 ```bash test
 bk add "$SHOW" fixtureType --name Par
