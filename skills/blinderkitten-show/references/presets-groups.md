@@ -30,9 +30,13 @@ Unverified in the app: how a preset behaves for fixtures lacking a listed channe
 An effect row, a carousel row and a cue command each got their own `CommandSelection` with the same raw fixture range (`/id=1 /thru=true /lastID=10`), built before a shared group existed. Create the group with that same range, then repoint each existing selection at it in place — `add` is not needed again, `set` the selection item itself:
 
 ```bash test
+bk add "$SHOW" effect --name Pulse --set /speed=30
+bk add "$SHOW" 'effect/@Pulse/curves'
+bk add "$SHOW" 'effect/@Pulse/curves/@[0]/selections' --set /targetType=Fixture --set /id=1 --set /thru=true --set /lastID=4
 bk add "$SHOW" group --name Aurora
 bk add "$SHOW" 'group/@Aurora/selections' --set /targetType=Fixture --set /id=1 --set /thru=true --set /lastID=4
 bk set "$SHOW" 'effect/@Pulse/curves/@[0]/selections/@[0]' --set /targetType=Group --set '/id=@group:Aurora' --set /thru=false --set /lastID=0
+bk get "$SHOW" 'effect/@Pulse/curves/@[0]/selections/@[0]'
 ```
 
 Clear `/thru` and `/lastID` on each repointed selection — they are leftover range fields from the raw selection and are ignored for `targetType=Group`, but leaving them set is confusing when reading the file back. Membership is now editable in one place (the group) instead of duplicated across every selection.
