@@ -14,7 +14,7 @@ Input: a manufacturer's DMX chart (mode, channel number, function, value ranges)
 - `/defaultValue` and `/highlightValue` have an **enable toggle** and start disabled: a value is ignored unless the entry also has `"enabled": true`. `bk.py set` writes that automatically; raw JSON edits must too (`schema FixtureTypeChannel` marks them). `/defaultValue` (0..1) is the home value, e.g. 0.5 for pan/tilt centre, open-gobo for wheels; `/highlightValue` is the value used by Highlight. DMX value to 0..1 is `v/255` (`v/65535` for 16-bit).
 - `/fadeOrSnap` `Snap` for wheels, gobos, macros, shutter; `Fade` for dimmer, colour mixing, pan/tilt.
 - `/physicalRange` `[min, max]` (degrees) only informs the UI for pan/tilt/zoom.
-- Multi-cell fixtures (pixel bars): `/subFixtureID` groups channels into sub-fixtures (0 = the fixture itself); repeat the cell's channels with ids 1..n.
+- Multi-cell fixtures (pixel bars): `/subFixtureID` groups channels into sub-fixtures (0 = the fixture itself); repeat the cell's channels with ids 1..n. Each repeat needs its **own** `/fadeOrSnap` (and `/defaultValue`/`/highlightValue` if used) explicitly re-set — it is easy to set these correctly on cell 1 and then forget them on cells 2..n when duplicating a block of channels, since the field has no visible default and a missing one does not fail `lint`. After adding all cells, spot-check every intensity/colour channel across every `/subFixtureID` has `/fadeOrSnap=Fade` (not just the first cell).
 - `virtualChannels` are channels with no DMX output (virtual dimmers/masters); `/virtualMaster` on a channel points at one.
 
 ## Procedure
