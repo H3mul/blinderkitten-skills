@@ -21,5 +21,6 @@ bk renumber "$SHOW" preset 1 30
 bk get "$SHOW" 'preset/@#30'
 ```
 
-Lint refuses a selection whose first or last id has no fixture (create fixtures first). Check: `bk.py lint`, then `bk.py get SHOW 'preset/@Red/subfixtures/@[0]'`.
+Lint refuses a selection whose first or last id is **explicitly** set to a nonexistent fixture (create fixtures first) — it does not catch a selection left at its schema defaults (`/targetType`/`/id` never written, so effectively "fixture 0"). A selection or value the app created but you (or the user) never finished configuring in the GUI looks like a normal item and passes `lint` clean, but does nothing: check `bk.py get` on the selection/value itself for a missing `/valueType` or default `/id`/`/targetType`, not just that the item exists, when a command appears to have no effect.
+Check: `bk.py lint`, then `bk.py get SHOW 'preset/@Red/subfixtures/@[0]'`.
 Unverified in the app: how a preset behaves for fixtures lacking a listed channel type (the app ignores them).
