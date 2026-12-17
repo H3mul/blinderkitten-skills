@@ -60,6 +60,7 @@
        "/address",
        "/currentCueValue",
        "/dataType",
+       "/enabled",
        "/genericActionValue",
        "/listSize",
        "/loadedCueValue",
@@ -148,6 +149,27 @@
          ],
          "default": "Value",
          "description": "Do you wanna feedback the text or the value ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

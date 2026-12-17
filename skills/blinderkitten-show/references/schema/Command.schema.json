@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/doNotTrack",
+       "/enabled",
        "/listSize",
        "/locked",
        "/mibDelay",
@@ -86,6 +87,27 @@
          "type": "boolean",
          "default": false,
          "description": "if checked, this command will not be tracked"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

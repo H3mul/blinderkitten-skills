@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/autoStart_Stop",
+       "/enabled",
        "/followedChannel",
        "/id",
        "/layer",
@@ -90,6 +91,27 @@
          "type": "boolean",
          "default": true,
          "description": "Start and stop the SelectionMaster when size is modified"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

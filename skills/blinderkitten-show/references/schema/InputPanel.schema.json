@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/blackOut",
+       "/enabled",
        "/grandMaster",
        "/remoteLock"
       ]
@@ -81,6 +82,27 @@
          "type": "boolean",
          "default": false,
          "description": "It's like set the grand master to 0"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

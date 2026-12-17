@@ -59,6 +59,7 @@
       "enum": [
        "/channelTestingMode",
        "/dmxType",
+       "/enabled",
        "/listSize",
        "/locked",
        "/logIncoming",
@@ -118,6 +119,27 @@
          ],
          "default": "Open DMX",
          "description": "Choose the type of dmx interface you want to connect"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

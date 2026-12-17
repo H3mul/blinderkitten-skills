@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/easingType",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -85,6 +86,27 @@
         "value": {
          "type": "string",
          "description": "The type of interpolation to use"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

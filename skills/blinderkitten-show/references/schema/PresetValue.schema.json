@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/channelType",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -84,6 +85,27 @@
         "value": {
          "type": "string",
          "description": "Type of data of this channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

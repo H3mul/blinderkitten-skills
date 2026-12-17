@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/adaptWithBeatByCycles",
+       "/enabled",
        "/fadeDuration",
        "/fadeDurationFrom",
        "/fadeDurationTo",
@@ -100,6 +101,27 @@
          "type": "boolean",
          "default": false,
          "description": "If checked, the speed will be set depending the tap tempo beat by cycle option"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

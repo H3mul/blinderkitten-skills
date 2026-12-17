@@ -60,6 +60,7 @@
        "/bezierFirstHandle",
        "/bezierSecondHandle",
        "/customText",
+       "/enabled",
        "/endPosition",
        "/fillColor",
        "/fixtureRotationFrom",
@@ -163,6 +164,27 @@
          "type": "string",
          "default": "",
          "description": "Write your own text on your tile"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

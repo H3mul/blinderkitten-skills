@@ -61,6 +61,7 @@
        "/delayRandom",
        "/delaySymmetry",
        "/delayTo",
+       "/enabled",
        "/fade",
        "/fadeRandom",
        "/fadeSymmetry",
@@ -161,6 +162,27 @@
          "minimum": 0,
          "default": 0,
          "description": "fade of th first element (in seconds)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

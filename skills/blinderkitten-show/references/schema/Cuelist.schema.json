@@ -60,6 +60,7 @@
        "/absoluteLTPValue",
        "/autoStart",
        "/autoStop",
+       "/enabled",
        "/excludeFromGrandMaster",
        "/excludeFromSwop",
        "/flashLevel",
@@ -149,6 +150,27 @@
          "type": "boolean",
          "default": true,
          "description": "Stops the cuelist if HTP level is set to 0"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

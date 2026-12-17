@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/channelType",
+       "/enabled",
        "/invertChannel",
        "/listSize",
        "/locked",
@@ -86,6 +87,27 @@
         "value": {
          "type": "string",
          "description": "Type of Channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

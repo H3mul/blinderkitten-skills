@@ -59,6 +59,7 @@
       "enum": [
        "/channel",
        "/downRange",
+       "/enabled",
        "/inputRange",
        "/inputRange14b",
        "/listSize",
@@ -120,6 +121,27 @@
          "minItems": 2,
          "maxItems": 2,
          "description": "Values considered as down value for the encoder"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

@@ -60,6 +60,7 @@
        "/blocks",
        "/buddying",
        "/elementsSpread",
+       "/enabled",
        "/firstElementPosition",
        "/invertWingsSelection",
        "/listSize",
@@ -137,6 +138,27 @@
          "minimum": 0,
          "default": 1,
          "description": "Size of distribution"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

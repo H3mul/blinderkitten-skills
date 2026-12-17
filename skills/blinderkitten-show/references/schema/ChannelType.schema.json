@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/channelMode",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -89,6 +90,27 @@
          ],
          "default": "Latest Takes Precedence",
          "description": "Type of channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

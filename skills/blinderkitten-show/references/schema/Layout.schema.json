@@ -60,6 +60,7 @@
        "/backgroundImage",
        "/backgroundTransparency",
        "/controlTracker",
+       "/enabled",
        "/fromToX",
        "/fromToY",
        "/gridColor",
@@ -140,6 +141,27 @@
         "value": {
          "type": "boolean",
          "default": false
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/component",
+       "/enabled",
        "/fromValue",
        "/listSize",
        "/locked",
@@ -97,6 +98,27 @@
           "Fade to"
          ],
          "default": "Delay from"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

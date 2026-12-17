@@ -65,6 +65,7 @@
        "/completeRevolution",
        "/counterClockwise",
        "/directionAngle",
+       "/enabled",
        "/filter",
        "/id",
        "/lastID",
@@ -268,6 +269,27 @@
          "maximum": 360,
          "default": 0,
          "description": "angle of selection direction"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

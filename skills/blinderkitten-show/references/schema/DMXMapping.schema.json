@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/channelNumber",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -86,6 +87,27 @@
          "maximum": 512,
          "default": 1,
          "description": "Desired channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

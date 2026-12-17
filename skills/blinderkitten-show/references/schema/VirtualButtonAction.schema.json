@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/col",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -87,6 +88,27 @@
          "type": "integer",
          "minimum": 1,
          "default": 1
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

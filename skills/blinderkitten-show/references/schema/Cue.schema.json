@@ -61,6 +61,7 @@
        "/autoFollowDelay",
        "/chapterName",
        "/cueText",
+       "/enabled",
        "/goText",
        "/id",
        "/lastTriggered",
@@ -166,6 +167,27 @@
          "type": "string",
          "default": "",
          "description": "What's happening during this cue ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

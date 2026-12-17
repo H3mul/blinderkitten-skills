@@ -60,6 +60,7 @@
        "/action",
        "/amount",
        "/effectID",
+       "/enabled",
        "/fixedSpeed",
        "/fixedValue",
        "/forceFade",
@@ -149,6 +150,27 @@
           "to": "effect",
           "by": "id"
          }
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

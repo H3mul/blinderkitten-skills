@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/editionMode",
+       "/enabled",
        "/highlight",
        "/id",
        "/layer",
@@ -94,6 +95,27 @@
          ],
          "default": "Not timed",
          "description": "mode of edition"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

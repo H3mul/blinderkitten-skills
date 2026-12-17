@@ -59,6 +59,7 @@
       "enum": [
        "/address",
        "/channelType",
+       "/enabled",
        "/interface",
        "/listSize",
        "/locked",
@@ -113,6 +114,27 @@
         "value": {
          "type": "string",
          "description": "Channel of the subfixture to listen"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

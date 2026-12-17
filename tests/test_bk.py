@@ -123,6 +123,16 @@ class UIVisibility(Synthetic):
         rc, _, err = run('add', self.f, 'fixtureType/@T/channels/@[0]/logicalChannels', '--set', '/dmxRange=[0, 9]', '--force')
         self.assertEqual(rc, 0, err)
 
+    def test_enabled_toggle_is_valid_everywhere(self):
+        tp = self.mk()
+        run('add', self.f, tp, '--set', '/targetType=Effect', '--set', '/enabled=false', '--force')
+        self.assertEqual(bk.lint(self.show(), bk.Schema()), [])
+
+    def test_save_keeps_file_mode(self):
+        os.chmod(self.f, 0o644)
+        run('add', self.f, 'group', '--name', 'A', '--force')
+        self.assertEqual(os.stat(self.f).st_mode & 0o777, 0o644)
+
     def test_omitted_enum_means_first_option(self):
         sch = bk.Schema()
         self.assertEqual(sch.params(sch.resolve({'$ref': 'Task.schema.json'}))['/effectAction']['default'], 'Start')

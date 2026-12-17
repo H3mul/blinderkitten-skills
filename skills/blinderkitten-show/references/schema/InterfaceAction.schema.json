@@ -59,6 +59,7 @@
       "enum": [
        "/address",
        "/boolOutputValue",
+       "/enabled",
        "/floatOutputValue",
        "/intOutputValue",
        "/linkValueWithInput",
@@ -121,6 +122,27 @@
          "type": "boolean",
          "default": 0,
          "description": "Value you wanna send"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

@@ -59,6 +59,7 @@
       "enum": [
        "/customFillColor",
        "/customStrokeColor",
+       "/enabled",
        "/fillColor",
        "/fixtureType",
        "/id",
@@ -113,6 +114,27 @@
         "value": {
          "type": "boolean",
          "default": false
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

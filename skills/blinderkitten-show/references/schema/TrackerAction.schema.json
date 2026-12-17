@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/axis",
+       "/enabled",
        "/listSize",
        "/locked",
        "/miniMode",
@@ -91,6 +92,27 @@
          ],
          "default": "X",
          "description": "Wich axis dou you want to move"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

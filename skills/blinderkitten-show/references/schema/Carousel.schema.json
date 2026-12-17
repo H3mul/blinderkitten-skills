@@ -60,6 +60,7 @@
        "/autoStart_Stop",
        "/beatByCycles",
        "/clockInterface",
+       "/enabled",
        "/fadeIn",
        "/fadeOut",
        "/flash",
@@ -145,6 +146,27 @@
          },
          "x-optional": true,
          "x-default-enabled": true
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

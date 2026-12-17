@@ -60,6 +60,7 @@
        "/channelType",
        "/defaultValue",
        "/dmxRange",
+       "/enabled",
        "/fadeOrSnap",
        "/highlightValue",
        "/killedBySWOP",
@@ -141,6 +142,27 @@
          "minItems": 2,
          "maxItems": 2,
          "description": "Ouput values in DMX for this logical channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

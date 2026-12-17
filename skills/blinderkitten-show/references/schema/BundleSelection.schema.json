@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/action",
+       "/enabled",
        "/id",
        "/lastID",
        "/listSize",
@@ -92,6 +93,27 @@
          ],
          "default": "+",
          "description": "Do you wan to add or remove elements to selection ?"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

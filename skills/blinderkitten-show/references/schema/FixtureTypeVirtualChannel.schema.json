@@ -59,6 +59,7 @@
       "enum": [
        "/channelType",
        "/defaultValue",
+       "/enabled",
        "/fadeOrSnap",
        "/highlightValue",
        "/killedBySWOP",
@@ -111,6 +112,27 @@
          "maximum": 1,
          "default": 0,
          "description": "Default value of the channel"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

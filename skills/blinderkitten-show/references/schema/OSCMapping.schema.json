@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/address",
+       "/enabled",
        "/inputRange",
        "/listSize",
        "/locked",
@@ -86,6 +87,27 @@
          "type": "string",
          "default": "",
          "description": "Input address"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

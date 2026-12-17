@@ -60,6 +60,7 @@
        "/channelType",
        "/defaultValue",
        "/dmxChannel",
+       "/enabled",
        "/fadeOrSnap",
        "/highlightValue",
        "/invertOutput",
@@ -139,6 +140,27 @@
          "minimum": 1,
          "default": 1,
          "description": "Number of the channel in the DMX chart"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

@@ -57,6 +57,7 @@
     "properties": {
      "controlAddress": {
       "enum": [
+       "/enabled",
        "/listSize",
        "/locked",
        "/mapperID",
@@ -67,6 +68,27 @@
      }
     },
     "allOf": [
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
+        }
+       }
+      }
+     },
      {
       "if": {
        "properties": {

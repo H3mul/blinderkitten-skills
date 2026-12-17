@@ -58,6 +58,7 @@
      "controlAddress": {
       "enum": [
        "/address",
+       "/enabled",
        "/interface",
        "/listSize",
        "/locked",
@@ -87,6 +88,27 @@
          "maximum": 512,
          "default": 0,
          "description": "Address of this Fixture, 0 means unpatched"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "controlAddress": {
+         "const": "/enabled"
+        }
+       },
+       "required": [
+        "controlAddress"
+       ]
+      },
+      "then": {
+       "properties": {
+        "value": {
+         "type": "boolean",
+         "default": true,
+         "description": "Item enabled (the checkbox on the item)"
         }
        }
       }

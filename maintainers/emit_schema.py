@@ -207,6 +207,9 @@ class Emitter:
                 if fl.get('isSavable') is False or fl.get('isControllableFeedbackOnly') is True:
                     continue
                 out['/' + p['short']] = (p, fl)
+        if member_owner is None and '/enabled' not in out:
+            # every item/container can carry the enable toggle (ControllableContainer::enabled, saved as a parameter entry when false)
+            out['/enabled'] = ({'kind': 'bool', 'short': 'enabled', 'default': True, 'desc': 'Item enabled (the checkbox on the item)', 'var': None}, {})
         return out
 
     def owned_members(self, cls):

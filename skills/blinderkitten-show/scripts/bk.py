@@ -114,6 +114,7 @@ class Show:
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(self.path)), suffix='.tmp')
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
             f.write(text)
+        os.chmod(tmp, os.stat(self.path).st_mode & 0o7777)   # keep the original permissions (mkstemp creates 0600)
         os.replace(tmp, self.path)
 
 
@@ -390,11 +391,10 @@ def ui_problems(data, sch):
         if 'x-ui' not in snode:
             continue
         for a, v, d in ui_hidden_conflicts(snode, inst, sch.params(snode)):
+            if d is None or isinstance(d, str):
+                continue   # no default (ranges, view state) or an enum/string selector: the app itself saves these while hidden,
+                           # and a hidden selector for an inactive branch changes nothing. Numbers and booleans are the harmful case.
             out.append(f'{where}{a}: {v!r} (default {d!r}) but this parameter is hidden in the BlinderKitten UI for the item\'s current settings: the user cannot see or correct it')
-        hid, _ = ui_state(snode, inst, sch.params(snode))
-        for k, c in inst.get('containers', {}).items():
-            if hid.get('/@' + k) is True and (c.get('items') or c.get('parameters')):
-                out.append(f'{where}/{k}: has content but this container is hidden in the BlinderKitten UI for the item\'s current settings: the user cannot see or correct it')
     return out
 
 
