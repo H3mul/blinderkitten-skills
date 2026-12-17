@@ -100,6 +100,7 @@
           "Set",
           "Add"
          ],
+         "default": "Set",
          "description": "Do you want to set or add a value ?"
         }
        }
@@ -371,6 +372,7 @@
           "Block",
           "Wing"
          ],
+         "default": "Buddy",
          "description": "Wich parameter do you want to change"
         }
        }
@@ -547,5 +549,65 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "EffectAction"
+ "x-type": "EffectAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "parameter": {
+    "Buddy": "Buddy",
+    "Block": "Block",
+    "Wing": "Wing"
+   },
+   "action": {
+    "Set": "Set",
+    "Add": "Add"
+   }
+  }
+ }
 }

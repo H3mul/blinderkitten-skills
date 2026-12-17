@@ -116,6 +116,7 @@
           "sACN",
           "DMXKing"
          ],
+         "default": "Open DMX",
          "description": "Choose the type of dmx interface you want to connect"
         }
        }
@@ -319,5 +320,117 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "DMX"
+ "x-type": "DMX",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "channelTestingMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "testingValue",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "hide",
+      "connected",
+      [
+       "unk"
+      ]
+     ],
+     [
+      "setv",
+      "connected",
+      false
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "dmxType": {
+    "Open DMX": {
+     "id": "DMXDevice::OPENDMX"
+    },
+    "Enttec DMX Pro": {
+     "id": "DMXDevice::ENTTEC_DMXPRO"
+    },
+    "Enttec DMX MkII": {
+     "id": "DMXDevice::ENTTEC_MK2"
+    },
+    "Art-Net": {
+     "id": "DMXDevice::ARTNET"
+    },
+    "Eurolite USB-DMX512 Pro": {
+     "id": "DMXDevice::EUROLITE"
+    },
+    "sACN": {
+     "id": "DMXDevice::SACN"
+    },
+    "DMXKing": {
+     "id": "DMXDevice::DMXKING"
+    }
+   }
+  }
+ }
 }

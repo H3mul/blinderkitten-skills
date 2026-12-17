@@ -114,6 +114,7 @@ class Emitter:
                     self.root_names.setdefault(n, key)
         self.item_roots = {ic: k for k, ic in roots.items() if ic}
         self.candidates = []   # unclassified id-like params, for the drift report
+        self.ui_report = {}    # class -> hide programs, for UI_HIDDEN.txt
 
     def root_of_class(self, cls):
         for a in self.ancestors(cls):
@@ -176,6 +177,10 @@ class Emitter:
             keys = [o['key'] for o in p['options']]
             if all(isinstance(k, str) for k in keys):
                 v['enum'] = keys
+                if not p['options'][0].get('no_select'):
+                    # EnumParameter::addOption selects the first option as the default; a value equal to the default
+                    # that the user never touched is omitted from the saved file
+                    v['default'] = keys[0]
             else:
                 v['x-dynamic-options'] = True
         if p.get('desc'):
@@ -214,6 +219,55 @@ class Emitter:
         return s
 
     # --- node emission -------------------------------------------------
+    def ui_programs(self, cls):
+        """Programs (from ui_visibility.py) that hide/show this class's parameters, with variable names mapped to short names."""
+        byvar, enums = {}, {}
+        for a in self.ancestors(cls):
+            for p in self.m[a]['params']:
+                if p.get('var') and not p.get('owner'):
+                    byvar[p['var']] = p
+        byc = {}     # child container members -> container key (hidden containers, e.g. logicalChannels while not multi-attribute)
+        for a in self.ancestors(cls):
+            for mem in self.m[a]['children']:
+                mtype = None
+                for aa in self.ancestors(cls):
+                    if mem in self.m[aa]['members']:
+                        mtype = self.m[aa]['members'][mem]
+                        break
+                short = self.short_of(cls, mem, re.sub(r'<.*', '', mtype or '').split('::')[-1])
+                if short:
+                    byc[mem] = '@' + short
+
+        def conv(n):
+            if not isinstance(n, list):
+                return n
+            k = n[0]
+            if k in ('hide', 'setv') and n[1] in byc and n[1] not in byvar:
+                return [k, byc[n[1]], conv(n[2])] if k == 'hide' else None
+            if k == 'p':
+                return ['p', byvar[n[1]]['short'], n[2]] if n[1] in byvar else ['unk']
+            if k in ('hide', 'setv'):
+                return [k, byvar[n[1]]['short'], conv(n[2])] if n[1] in byvar else None
+            if k == 'if':
+                a_, b_ = [x for x in map(conv, n[2]) if x], [x for x in map(conv, n[3]) if x]
+                return ['if', conv(n[1]), a_, b_] if a_ or b_ else None
+            if k == 'let':
+                return ['let', n[1], conv(n[2])]
+            return [k] + [conv(x) for x in n[1:]] if k in ('and', 'or', 'not', 'eq', 'ne') else n
+        progs = []
+        for a in reversed(self.ancestors(cls)):
+            for f in self.m[a].get('ui', []):
+                pr = [x for x in map(conv, f['prog']) if x]
+                if pr:
+                    progs.append({'ctor': f['ctor'], 'prog': pr})
+        for p in byvar.values():
+            if p['kind'] == 'enum' and p.get('options'):
+                enums[p['short']] = {o['key']: (o['data'] if o.get('data') is not None else {'id': o['data_raw']} if o.get('data_raw') else o['key'])
+                                     for o in p['options'] if isinstance(o.get('key'), str)}
+        if progs:
+            self.ui_report[cls] = progs
+        return {'programs': progs, 'enums': enums} if progs else None
+
     def node(self, cls, fname, member_owner=None, title=None, member_type=None):
         if fname in self.out:
             return fname
@@ -226,6 +280,9 @@ class Emitter:
         xt = self.type_of(cls) if member_owner is None else None
         if xt:
             sch['x-type'] = xt
+        ui = self.ui_programs(cls) if member_owner is None else None
+        if ui:
+            sch['x-ui'] = ui
         if params:
             addrs = sorted(params)
             props['parameters'] = {'type': 'array', 'items': {
@@ -396,6 +453,35 @@ def main():
         fh.write('stale overrides (class gone):\n' + '\n'.join('  ' + c for c in stale) + '\n')
         fh.write('add*Parameter calls not captured by any constructor model (parameters possibly missing from the schema):\n' + '\n'.join(f'  {k}: {v}' for k, v in sorted(model.get('uncaptured', {}).items())) + '\n')
         fh.write('unresolved container names:\n' + '\n'.join('  ' + u for u in sorted(set(em.unresolved))) + '\n')
+    with open(os.path.join(outdir, 'UI_HIDDEN.txt'), 'w') as fh:
+        fh.write('Parameters the BlinderKitten editor hides. ALWAYS = never shown; WHEN = hidden under the condition shown (the schema x-ui program is authoritative);\n'
+                 'UNKNOWN = the condition was not understood (treated as "maybe visible"). bk.py refuses to write a hidden parameter and lint reports one.\n')
+        for cls, progs in sorted(em.ui_report.items()):
+            always, when, unk = set(), {}, set()
+            def fmt(e):
+                k = e[0]
+                if k == 'lit': return json.dumps(e[1])
+                if k == 'p': return e[1] + ('' if e[2] == 'data' else '.' + e[2])
+                if k == 'id': return e[1]
+                if k == 'unk': return '?'
+                if k == 'not': return '!(' + fmt(e[1]) + ')'
+                return '(' + fmt(e[1]) + {'and': ' && ', 'or': ' || ', 'eq': ' == ', 'ne': ' != '}[k] + fmt(e[2]) + ')'
+            def walk(prog, guards, ctor):
+                for st in prog:
+                    if st[0] == 'hide':
+                        e = st[2]
+                        if e == ['lit', True] and ctor and not guards: always.add(st[1])
+                        elif e == ['lit', False]: pass
+                        else:
+                            (unk if '?' in fmt(e) else set()).add(st[1])
+                            when.setdefault(st[1], fmt(e) if not guards else ' && '.join(guards) + ' -> ' + fmt(e))
+                    elif st[0] == 'if':
+                        walk(st[2], guards + [fmt(st[1])], ctor); walk(st[3], guards + ['!' + fmt(st[1])], ctor)
+            for f in progs:
+                walk(f['prog'], [], f['ctor'])
+            lines = [f'  ALWAYS {a}' for a in sorted(always)] + [f'  WHEN   {a}: hidden if {c}' + ('   [UNKNOWN]' if a in unk else '') for a, c in sorted(when.items()) if a not in always]
+            if lines:
+                fh.write(f'{cls}\n' + '\n'.join(lines) + '\n')
     print(len(cand), 'unclassified id-like params,', len(stale), 'stale overrides')
     print(len(em.out), 'schema files;', len(set(em.unresolved)), 'unresolved names')
     for u in sorted(set(em.unresolved))[:30]:

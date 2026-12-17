@@ -98,6 +98,7 @@
           "End of transitions",
           "Immediate"
          ],
+         "default": "Wait for go",
          "description": "Does the cuelist stops the execution of the cuelist or auto triggers the next one"
         }
        }
@@ -489,5 +490,61 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "Cue"
+ "x-type": "Cue",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "autoFollow": {
+    "Wait for go": "none",
+    "End of transitions": "auto",
+    "Immediate": "immediate"
+   }
+  }
+ }
 }

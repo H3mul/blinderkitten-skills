@@ -369,6 +369,7 @@
           "Off",
           "Loop"
          ],
+         "default": "Off",
          "description": "Behaviour of this cuelist at the end of its cues"
         }
        }
@@ -679,6 +680,7 @@
           "Cuelist order",
           "Call order"
          ],
+         "default": "None",
          "description": "Tracking will keep the values of previous cues enabled"
         }
        }
@@ -770,5 +772,94 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "Cuelist"
+ "x-type": "Cuelist",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "upFade",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "downFade",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "crossFade",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "loop": {
+    "Off": "off",
+    "Loop": "loop"
+   },
+   "tracking": {
+    "None": "none",
+    "Cuelist order": "cuelist",
+    "Call order": "call"
+   }
+  }
+ }
 }

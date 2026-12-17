@@ -138,6 +138,7 @@
           "Black Out",
           "Midi Lock"
          ],
+         "default": "Assistant",
          "description": "choose which button you wanna press"
         }
        }
@@ -568,7 +569,8 @@
           "Group",
           "Preset",
           "Timing Preset"
-         ]
+         ],
+         "default": "Fixture"
         }
        }
       }
@@ -677,5 +679,203 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "InputPanelAction"
+ "x-type": "InputPanelAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "if",
+      [
+       "eq",
+       [
+        "id",
+        "actionType"
+       ],
+       [
+        "id",
+        "IP_USEANOTHER"
+       ]
+      ],
+      [
+       [
+        "let",
+        "rand",
+        [
+         "p",
+         "randomize",
+         "bool"
+        ]
+       ],
+       [
+        "hide",
+        "otherID",
+        [
+         "id",
+         "rand"
+        ]
+       ],
+       [
+        "hide",
+        "otherFrom",
+        [
+         "not",
+         [
+          "id",
+          "rand"
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "otherTo",
+        [
+         "not",
+         [
+          "id",
+          "rand"
+         ]
+        ]
+       ]
+      ],
+      []
+     ],
+     [
+      "if",
+      [
+       "eq",
+       [
+        "id",
+        "actionType"
+       ],
+       [
+        "id",
+        "IP_FIXTURE_DIRECT_DISABLE"
+       ]
+      ],
+      [
+       [
+        "hide",
+        "fixtureIDTo",
+        [
+         "not",
+         [
+          "p",
+          "thru",
+          "bool"
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "subfixtureIDTo",
+        [
+         "not",
+         [
+          "p",
+          "subfixtureThru",
+          "bool"
+         ]
+        ]
+       ]
+      ],
+      []
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "button": {
+    "Assistant": "Assistant",
+    "Fixture": "Fixture",
+    "Group": "Group",
+    "Sub": "Sub",
+    "Cuelist": "Cuelist",
+    "Cue": "Cue",
+    "Preset": "Preset",
+    "Effect": "Effect",
+    "Carousel": "Carousel",
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "5",
+    "6": "6",
+    "7": "7",
+    "8": "8",
+    "9": "9",
+    "0": "0",
+    "Plus": "Plus",
+    "Minus": "Minus",
+    "Dot": "Dot",
+    "Thru": "Thru",
+    "Backspace": "Backspace",
+    "Enter": "Enter",
+    "Clear": "Clear",
+    "ClearAll": "ClearAll",
+    "Record": "Record",
+    "Merge": "Merge",
+    "Replace": "Replace",
+    "Edit": "Edit",
+    "Load content": "Loadcontent",
+    "Copy": "Copy",
+    "Delete": "Delete",
+    "Black Out": "Blackout",
+    "Midi Lock": "MidiLock"
+   },
+   "window": {},
+   "targetType": {
+    "Fixture": "Fixture",
+    "Group": "Group",
+    "Preset": "Preset",
+    "Timing Preset": "Timing Preset"
+   }
+  }
+ }
 }

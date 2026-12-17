@@ -146,6 +146,7 @@
           "Value",
           "Text"
          ],
+         "default": "Value",
          "description": "Do you wanna feedback the text or the value ?"
         }
        }
@@ -533,6 +534,7 @@
           "Blind",
           "Highlight"
          ],
+         "default": "Virtual fader",
          "description": "Source data for this feedback"
         }
        }
@@ -600,5 +602,493 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "source",
+      [
+       "p",
+       "sourceType",
+       "data"
+      ]
+     ],
+     [
+      "hide",
+      "sourceID",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "sourcePage",
+      [
+       "or",
+       [
+        "or",
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "ENCODER"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "GRANDMASTER"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "source"
+        ],
+        [
+         "id",
+         "BLACKOUT"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "onlyIfCurrentPage",
+      [
+       "or",
+       [
+        "or",
+        [
+         "or",
+         [
+          "eq",
+          [
+           "id",
+           "source"
+          ],
+          [
+           "id",
+           "ENCODER"
+          ]
+         ],
+         [
+          "eq",
+          [
+           "id",
+           "source"
+          ],
+          [
+           "id",
+           "GRANDMASTER"
+          ]
+         ]
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "BLACKOUT"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "p",
+         "sourcePage",
+         "num"
+        ],
+        [
+         "lit",
+         0
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "sourceColumn",
+      [
+       "or",
+       [
+        "or",
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "ENCODER"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "GRANDMASTER"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "source"
+        ],
+        [
+         "id",
+         "BLACKOUT"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "sourceRow",
+      [
+       "or",
+       [
+        "or",
+        [
+         "ne",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "VBUTTON"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "GRANDMASTER"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "source"
+        ],
+        [
+         "id",
+         "BLACKOUT"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "sourceNumber",
+      [
+       "and",
+       [
+        "and",
+        [
+         "and",
+         [
+          "ne",
+          [
+           "id",
+           "source"
+          ],
+          [
+           "id",
+           "VROTARY"
+          ]
+         ],
+         [
+          "ne",
+          [
+           "id",
+           "source"
+          ],
+          [
+           "id",
+           "VABOVEBUTTON"
+          ]
+         ]
+        ],
+        [
+         "ne",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "VBELOWBUTTON"
+         ]
+        ]
+       ],
+       [
+        "ne",
+        [
+         "id",
+         "source"
+        ],
+        [
+         "id",
+         "ENCODER"
+        ]
+       ]
+      ]
+     ],
+     [
+      "let",
+      "isButton",
+      [
+       "or",
+       [
+        "or",
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "VBUTTON"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "source"
+         ],
+         [
+          "id",
+          "VABOVEBUTTON"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "source"
+        ],
+        [
+         "id",
+         "VBELOWBUTTON"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "onValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "offValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "onLoadedValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "offLoadedValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "currentCueValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "loadedCueValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "genericActionValue",
+      [
+       "not",
+       [
+        "id",
+        "isButton"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "oscOutputRange",
+      [
+       "id",
+       "isButton"
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "dataType": {
+    "Value": {
+     "id": "VALUE"
+    },
+    "Text": {
+     "id": "TEXT"
+    }
+   },
+   "sourceType": {
+    "Virtual fader": {
+     "id": "VFADER"
+    },
+    "Virtual rotary": {
+     "id": "VROTARY"
+    },
+    "Virtual fader above button": {
+     "id": "VABOVEBUTTON"
+    },
+    "Virtual fader below button": {
+     "id": "VBELOWBUTTON"
+    },
+    "Virtual button": {
+     "id": "VBUTTON"
+    },
+    "Encoder": {
+     "id": "ENCODER"
+    },
+    "Grand Master": {
+     "id": "GRANDMASTER"
+    },
+    "Black out": {
+     "id": "BLACKOUT"
+    },
+    "Midi lock": {
+     "id": "MIDILOCK"
+    },
+    "Blind": {
+     "id": "BLIND"
+    },
+    "Highlight": {
+     "id": "HL"
+    }
+   }
+  }
+ }
 }

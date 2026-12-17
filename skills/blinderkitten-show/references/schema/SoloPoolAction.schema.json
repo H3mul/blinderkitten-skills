@@ -575,5 +575,72 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "SoloPoolAction"
+ "x-type": "SoloPoolAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "hide",
+      "soloPoolIDTo",
+      [
+       "not",
+       [
+        "p",
+        "thru",
+        "bool"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {}
+ }
 }

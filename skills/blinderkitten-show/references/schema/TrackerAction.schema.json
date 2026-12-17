@@ -89,6 +89,7 @@
           "Y",
           "Z"
          ],
+         "default": "X",
          "description": "Wich axis dou you want to move"
         }
        }
@@ -272,5 +273,67 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "TrackerAction"
+ "x-type": "TrackerAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "axis": {
+    "X": {
+     "id": "Xaxis"
+    },
+    "Y": {
+     "id": "Yaxis"
+    },
+    "Z": {
+     "id": "Zaxis"
+    }
+   }
+  }
+ }
 }

@@ -11,7 +11,87 @@ add*Parameter calls not captured by any constructor model (parameters possibly m
   Modules/juce_organicui/settings/GlobalSettings.cpp: 5
   Source/UI/Encoders.cpp: 1
 unresolved container names:
+  nice name of Assistant.scriptManager
+  nice name of AutomationKey.scriptManager
+  nice name of BKPath.scriptManager
   nice name of BKPathPreset.pointsManager
+  nice name of BKPathPreset.scriptManager
+  nice name of Bundle.scriptManager
+  nice name of BundleAction.scriptManager
+  nice name of BundleSelection.scriptManager
+  nice name of Carousel.scriptManager
+  nice name of CarouselAction.scriptManager
+  nice name of CarouselRow.scriptManager
+  nice name of CarouselStep.scriptManager
+  nice name of ChannelFamily.scriptManager
+  nice name of ChannelType.scriptManager
+  nice name of Command.scriptManager
+  nice name of CommandSelection.scriptManager
+  nice name of CommandTimingFiltered.scriptManager
+  nice name of CommandValue.scriptManager
+  nice name of Cue.scriptManager
+  nice name of CueTimecode.scriptManager
+  nice name of Cuelist.scriptManager
+  nice name of CuelistAction.scriptManager
+  nice name of CurvePreset.scriptManager
+  nice name of DMXInterface.scriptManager
   nice name of DMXInterface.thruManager
+  nice name of DMXMapping.scriptManager
+  nice name of Effect.scriptManager
+  nice name of EffectAction.scriptManager
+  nice name of EffectParam.scriptManager
+  nice name of EffectRow.scriptManager
+  nice name of EncoderAction.scriptManager
+  nice name of Fixture.scriptManager
+  nice name of FixtureMapping.scriptManager
+  nice name of FixturePatch.scriptManager
+  nice name of FixturePatchCorrection.scriptManager
+  nice name of FixtureType.scriptManager
+  nice name of FixtureTypeChannel.scriptManager
+  nice name of FixtureTypeLogicalChannel.scriptManager
+  nice name of FixtureTypePreset.scriptManager
+  nice name of FixtureTypePresetValues.scriptManager
+  nice name of FixtureTypeVirtualChannel.scriptManager
+  nice name of GenericAction.scriptManager
+  nice name of Group.scriptManager
+  nice name of InputPanelAction.scriptManager
+  nice name of InterfaceAction.scriptManager
+  nice name of Layout.scriptManager
+  nice name of MIDIFeedback.scriptManager
+  nice name of MIDIInterface.scriptManager
+  nice name of MIDIMapping.scriptManager
+  nice name of Mapper.scriptManager
+  nice name of MapperAction.scriptManager
+  nice name of MapperRow.scriptManager
+  nice name of MapperStep.scriptManager
+  nice name of Multiplicator.scriptManager
+  nice name of MultiplicatorAction.scriptManager
+  nice name of MultiplicatorLink.scriptManager
+  nice name of OSCFeedback.scriptManager
   nice name of OSCInterface.outputManager
   nice name of OSCInterface.receiveCC
+  nice name of OSCInterface.scriptManager
+  nice name of OSCMapping.scriptManager
+  nice name of OSCOutput.scriptManager
+  nice name of Preset.scriptManager
+  nice name of PresetAction.scriptManager
+  nice name of PresetSubFixtureValues.scriptManager
+  nice name of PresetValue.scriptManager
+  nice name of Programmer.scriptManager
+  nice name of SelectionMaster.scriptManager
+  nice name of SelectionMasterAction.scriptManager
+  nice name of SoloPoolAction.scriptManager
+  nice name of Stamp.scriptManager
+  nice name of StampAction.scriptManager
+  nice name of StampMapping.scriptManager
+  nice name of TapTempoMultiple.scriptManager
+  nice name of Task.scriptManager
+  nice name of TimingPreset.scriptManager
+  nice name of Tracker.scriptManager
+  nice name of TrackerAction.scriptManager
+  nice name of VirtualButton.scriptManager
+  nice name of VirtualButtonAction.scriptManager
+  nice name of VirtualFaderAction.scriptManager
+  nice name of VirtualFaderButton.scriptManager
+  nice name of VirtualFaderCol.scriptManager
+  nice name of VirtualFaderSlider.scriptManager

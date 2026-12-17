@@ -7,7 +7,7 @@ Source of truth is the schema in `schema/` (`root.schema.json` and one `<Class>.
 `{niceName, type?, parameters[], containers{}, items[]}` plus UI noise (`editorIsCollapsed`, `viewOffset`, `viewZoom`, `owned`) that you can omit.
 
 - `parameters` is an array of `{"value": v, "controlAddress": "/shortName"}`. The address is the camelCase of the UI label (`"Auto Follow"` → `/autoFollow`). Extra keys (`hexMode`, `enabled`) may appear and are kept.
-- A parameter at its default is **not stored**. Enums are the exception in practice: they are stored whenever the app wrote them, and have no usable default.
+- A parameter at its default is **not stored**. An enum's default is its first option, so an enum left at the first option is usually absent too (but present if the user ever touched it).
 - `containers` keys are short names of child containers. Managers (anything with `items`) hold an `items` array; item order is display order.
 - `type` on an item is the class/type string. Polymorphic managers (`interfaces`, actions) need it to pick the class: `bk.py schema Action` lists the types per class.
 - Items that were never given a name by the user are saved with generic `niceName`s (`Value`, `Selection`, `Channel 1`); they are addressed by index, not name.

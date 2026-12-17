@@ -392,6 +392,7 @@
           "Preset",
           "Release"
          ],
+         "default": "Raw Values",
          "description": "What kind of value do you want to apply ?"
         }
        }
@@ -459,5 +460,269 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "stepSize",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "val",
+      [
+       "eq",
+       [
+        "p",
+        "valueType",
+        "data"
+       ],
+       [
+        "lit",
+        "value"
+       ]
+      ]
+     ],
+     [
+      "let",
+      "prst",
+      [
+       "eq",
+       [
+        "p",
+        "valueType",
+        "data"
+       ],
+       [
+        "lit",
+        "preset"
+       ]
+      ]
+     ],
+     [
+      "let",
+      "th",
+      [
+       "p",
+       "thru",
+       "data"
+      ]
+     ],
+     [
+      "let",
+      "rel",
+      [
+       "eq",
+       [
+        "p",
+        "valueType",
+        "data"
+       ],
+       [
+        "lit",
+        "release"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "channelType",
+      [
+       "not",
+       [
+        "or",
+        [
+         "id",
+         "val"
+        ],
+        [
+         "id",
+         "rel"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "value",
+      [
+       "not",
+       [
+        "id",
+        "val"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "valueTo",
+      [
+       "not",
+       [
+        "and",
+        [
+         "id",
+         "th"
+        ],
+        [
+         "id",
+         "val"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "idFrom",
+      [
+       "not",
+       [
+        "id",
+        "prst"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "idTo",
+      [
+       "not",
+       [
+        "and",
+        [
+         "id",
+         "th"
+        ],
+        [
+         "id",
+         "prst"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "symmetry",
+      [
+       "or",
+       [
+        "not",
+        [
+         "id",
+         "th"
+        ]
+       ],
+       [
+        "p",
+        "randomize",
+        "bool"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "randomize",
+      [
+       "not",
+       [
+        "id",
+        "th"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "thru",
+      [
+       "id",
+       "rel"
+      ]
+     ],
+     [
+      "hide",
+      "htpOverride",
+      [
+       "id",
+       "rel"
+      ]
+     ],
+     [
+      "hide",
+      "stepSize",
+      [
+       "not",
+       [
+        "id",
+        "shouldShowStepSize"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "valueType": {
+    "Raw Values": "value",
+    "Preset": "preset",
+    "Release": "release"
+   }
+  }
+ }
 }

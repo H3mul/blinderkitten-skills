@@ -1,0 +1,721 @@
+Parameters the BlinderKitten editor hides. ALWAYS = never shown; WHEN = hidden under the condition shown (the schema x-ui program is authoritative);
+UNKNOWN = the condition was not understood (treated as "maybe visible"). bk.py refuses to write a hidden parameter and lint reports one.
+Assistant
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Automation
+  ALWAYS length
+  ALWAYS position
+  ALWAYS range
+  ALWAYS rangeRemapMode
+  ALWAYS value
+  ALWAYS viewValueRange
+AutomationKey
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+BKPath
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @actions: hidden if (t != PATH_POINT)
+  WHEN   bezierFirstHandle: hidden if (t != PATH_BEZIER)
+  WHEN   bezierSecondHandle: hidden if (t != PATH_BEZIER)
+  WHEN   customText: hidden if (t != PATH_POINT)
+  WHEN   endPosition: hidden if ((t != PATH_LINE) && (t != PATH_BEZIER))
+  WHEN   fillColor: hidden if !(overrideFillColor.bool)
+  WHEN   fromAngle: hidden if (t != PATH_CIRCLE)
+  WHEN   gridAngle: hidden if (t != PATH_GRID)
+  WHEN   numberPerLine: hidden if (t != PATH_GRID)
+  WHEN   orientation: hidden if (t != PATH_GRID)
+  WHEN   presetAngle: hidden if (t != PATH_PRESET)
+  WHEN   presetID: hidden if (t != PATH_PRESET)
+  WHEN   presetScale: hidden if (t != PATH_PRESET)
+  WHEN   radius: hidden if (t != PATH_CIRCLE)
+  WHEN   reverseLines: hidden if (t != PATH_GRID)
+  WHEN   rodAngle: hidden if (t != PATH_ROD)
+  WHEN   rodSize: hidden if (t != PATH_ROD)
+  WHEN   size: hidden if (t != PATH_GRID)
+  WHEN   strokeColor: hidden if !(overrideStrokeColor.bool)
+  WHEN   toAngle: hidden if (t != PATH_CIRCLE)
+  WHEN   zigZag: hidden if (t != PATH_GRID)
+BKPathPreset
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Bundle
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+BundleAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+BundleSelection
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   lastID: hidden if !(th)
+Carousel
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CarouselAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CarouselRow
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CarouselStep
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+ChannelFamily
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+ChannelType
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Command
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CommandSelection
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   block: hidden if (!(randNum) && !(bbw))
+  WHEN   buddying: hidden if (!(randNum) && !(bbw))
+  WHEN   channelType: hidden if !(cond)
+  WHEN   circleOrigin: hidden if (!(layoutCir) && !(layoutPnt))
+  WHEN   completeRevolution: hidden if !(layoutCir)
+  WHEN   counterClockwise: hidden if !(layoutCir)
+  WHEN   directionAngle: hidden if (!(layoutDir) && !(layoutWake))
+  WHEN   lastID: hidden if !(th)
+  WHEN   layoutID: hidden if !(layout)
+  WHEN   numberOfSubfixtures: hidden if (!(randNum) && !(beginOrEnd))
+  WHEN   pattern: hidden if !(pat)
+  WHEN   perlinScale: hidden if !(layoutPerl)
+  WHEN   perlinSeed: hidden if !(layoutPerl)
+  WHEN   seed: hidden if !(randSeed)
+  WHEN   startAngle: hidden if !(layoutCir)
+  WHEN   subFixturesFrom: hidden if !(sub)
+  WHEN   subFixturesThru: hidden if !(sub)
+  WHEN   subFixturesTo: hidden if !((sub && subTh))
+  WHEN   symmetry: hidden if !(pat)
+  WHEN   test: hidden if !(cond)
+  WHEN   value: hidden if !(cond)
+  WHEN   wakeAnchor: hidden if !(layoutWake)
+  WHEN   wakeAngle: hidden if !(layoutWake)
+  WHEN   wings: hidden if (!(randNum) && !(bbw))
+CommandTiming
+  WHEN   @commandTimingFiltered: hidden if !(filtered)
+  WHEN   @delayRepartition: hidden if (!(raw) || !(thd))
+  WHEN   @fadeCurve: hidden if !(raw)
+  WHEN   @fadeRepartition: hidden if (!(raw) || !(thf))
+  WHEN   delay: hidden if !(raw)
+  WHEN   delayRandom: hidden if !(thd)
+  WHEN   delaySymmetry: hidden if (!(raw) || !(thd))
+  WHEN   delayTo: hidden if (!(raw) || !(thd))
+  WHEN   fade: hidden if !(raw)
+  WHEN   fadeRandom: hidden if !(thf)
+  WHEN   fadeSymmetry: hidden if (!(raw) || !(thf))
+  WHEN   fadeTo: hidden if (!(raw) || !(thf))
+  WHEN   id: hidden if !(prst)
+  WHEN   thruDelay: hidden if !(raw)
+  WHEN   thruFade: hidden if !(raw)
+CommandTimingFiltered
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @delayRepartition: hidden if (!(raw) || !(thd))
+  WHEN   @fadeCurve: hidden if !(raw)
+  WHEN   @fadeRepartition: hidden if (!(raw) || !(thf))
+  WHEN   delay: hidden if !(raw)
+  WHEN   delayRandom: hidden if !(thd)
+  WHEN   delaySymmetry: hidden if (!(raw) || !(thd))
+  WHEN   delayTo: hidden if (!(raw) || !(thd))
+  WHEN   fade: hidden if !(raw)
+  WHEN   fadeRandom: hidden if !(thf)
+  WHEN   fadeSymmetry: hidden if (!(raw) || !(thf))
+  WHEN   fadeTo: hidden if (!(raw) || !(thf))
+  WHEN   thruDelay: hidden if !(raw)
+  WHEN   thruFade: hidden if !(raw)
+CommandValue
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS stepSize
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   channelType: hidden if !((val || rel))
+  WHEN   htpOverride: hidden if rel
+  WHEN   idFrom: hidden if !(prst)
+  WHEN   idTo: hidden if !((th && prst))
+  WHEN   randomize: hidden if !(th)
+  WHEN   symmetry: hidden if (!(th) || randomize.bool)
+  WHEN   thru: hidden if rel
+  WHEN   value: hidden if !(val)
+  WHEN   valueTo: hidden if !((th && val))
+Cue
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CueTimecode
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Cuelist
+  ALWAYS crossFade
+  ALWAYS downFade
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS upFade
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+CuelistAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   cuelistID: hidden if (cuelistId != nullptr) -> useMainConductor.bool
+CurvePreset
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+DMXInterface
+  ALWAYS channelTestingMode
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS testingValue
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   connected: hidden if ?   [UNKNOWN]
+DMXMapping
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Effect
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+EffectAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+EffectParam
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   baseValue: hidden if isRel
+EffectRow
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+EncoderAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Fixture
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   fillColor: hidden if !(customFillColor.bool)
+  WHEN   strokeColor: hidden if !(customStrokeColor.bool)
+FixtureMapping
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   address: hidden if !(isOSC)
+  WHEN   midiChannel: hidden if !(isMIDI)
+  WHEN   midiOutputRange: hidden if (!(isMIDI) || isPitchWheel)
+  WHEN   midiOutputRange14b: hidden if (!(isMIDI) || !(isPitchWheel))
+  WHEN   midiPitchOrNumber: hidden if (!(isMIDI) || isPitchWheel)
+  WHEN   midiType: hidden if !(isMIDI)
+  WHEN   oscOutputRange: hidden if !(isOSC)
+FixturePatch
+  ALWAYS currentInterface
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixturePatchCorrection
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixtureType
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixtureTypeChannel
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @logicalChannels: hidden if !(multiple)
+  WHEN   @outCurve: hidden if multiple
+  WHEN   channelType: hidden if multiple
+  WHEN   defaultValue: hidden if multiple
+  WHEN   fadeOrSnap: hidden if multiple
+  WHEN   highlightValue: hidden if multiple
+  WHEN   invertOutput: hidden if multiple
+  WHEN   killedBySWOP: hidden if multiple
+  WHEN   physicalRange: hidden if multiple
+  WHEN   virtualMaster: hidden if multiple
+FixtureTypeLogicalChannel
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixtureTypePreset
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixtureTypePresetValues
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+FixtureTypeVirtualChannel
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+GenericAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Group
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+InputPanelAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   fixtureIDTo: hidden if (actionType == IP_FIXTURE_DIRECT_DISABLE) -> !(thru.bool)
+  WHEN   otherFrom: hidden if (actionType == IP_USEANOTHER) -> !(rand)
+  WHEN   otherID: hidden if (actionType == IP_USEANOTHER) -> rand
+  WHEN   otherTo: hidden if (actionType == IP_USEANOTHER) -> !(rand)
+  WHEN   subfixtureIDTo: hidden if (actionType == IP_FIXTURE_DIRECT_DISABLE) -> !(subfixtureThru.bool)
+InterfaceAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   boolOutputValue: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> ((t != BOOLEAN) || linkValueWithInput.bool)
+  WHEN   floatOutputValue: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> ((t != FLOAT) || linkValueWithInput.bool)
+  WHEN   intOutputValue: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> ((t != INTEGER) || linkValueWithInput.bool)
+  WHEN   linkValueWithInput: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> (((t != BOOLEAN) && (t != INTEGER)) && (t != FLOAT))
+  WHEN   midiOutputRange: hidden if (actionType == MIDI_SEND) -> (!(linkValueWithInput.bool) || (midiType == PITCHWHEEL))
+  WHEN   midiOutputRange14b: hidden if (actionType == MIDI_SEND) -> (!(linkValueWithInput.bool) || (midiType != PITCHWHEEL))
+  WHEN   midiPitchOrNumber: hidden if (actionType == MIDI_SEND) -> (midiType == PITCHWHEEL)
+  WHEN   midiValue14b: hidden if (actionType == MIDI_SEND) -> (linkValueWithInput.bool || (midiType != PITCHWHEEL))
+  WHEN   midiValue7b: hidden if (actionType == MIDI_SEND) -> (linkValueWithInput.bool || (midiType == PITCHWHEEL))
+  WHEN   oscOutputRange: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> !((((t == INTEGER) || (t == FLOAT)) && linkValueWithInput.bool))
+  WHEN   stringOutputValue: hidden if !(actionType == MIDI_SEND) && (actionType == OSC_SEND) -> (t != STRING)
+Layout
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MIDIFeedback
+  ALWAYS learn
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   currentCueChannel: hidden if !(isComplex)
+  WHEN   currentCueValue: hidden if !(isButton)
+  WHEN   differentChannels: hidden if !(isButton)
+  WHEN   genericActionChannel: hidden if !(isComplex)
+  WHEN   genericActionValue: hidden if !(isButton)
+  WHEN   loadedCueChannel: hidden if !(isComplex)
+  WHEN   loadedCueValue: hidden if !(isButton)
+  WHEN   mcuColumn: hidden if !(isText)
+  WHEN   midiChannel: hidden if isText
+  WHEN   midiOutputRange: hidden if ((isButton || isText) || (midiType == PITCHWHEEL))
+  WHEN   midiOutputRange14b: hidden if ((isButton || isText) || (midiType != PITCHWHEEL))
+  WHEN   midiPitchOrNumber: hidden if (isText || (type == PITCHWHEEL))
+  WHEN   offChannel: hidden if !(isComplex)
+  WHEN   offLoadedChannel: hidden if !(isComplex)
+  WHEN   offLoadedValue: hidden if !(isButton)
+  WHEN   offValue: hidden if (!(isButton) && !(isBlackout))
+  WHEN   onChannel: hidden if !(isComplex)
+  WHEN   onLoadedChannel: hidden if !(isComplex)
+  WHEN   onLoadedValue: hidden if !(isButton)
+  WHEN   onValue: hidden if (!(isButton) && !(isBlackout))
+  WHEN   onlyIfCurrentPage: hidden if ((((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT)) || (sourcePage.num == 0))
+  WHEN   sourceColumn: hidden if (((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT))
+  WHEN   sourceID: hidden if true
+  WHEN   sourceNumber: hidden if ((((source != VROTARY) && (source != VABOVEBUTTON)) && (source != VBELOWBUTTON)) && (source != ENCODER))
+  WHEN   sourcePage: hidden if (((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT))
+  WHEN   sourceRow: hidden if (((source != VBUTTON) || (source == GRANDMASTER)) || (source == BLACKOUT))
+  WHEN   textMode: hidden if !(isText)
+MIDIInterface
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MIDIMapping
+  ALWAYS learn
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   downRange: hidden if (m == LINEAR)
+  WHEN   inputRange: hidden if ((type == PITCHWHEEL) || (m != LINEAR))
+  WHEN   inputRange14b: hidden if ((type != PITCHWHEEL) || (m != LINEAR))
+  WHEN   learnRange: hidden if (m != LINEAR)
+  WHEN   pitchOrNumber: hidden if (type == PITCHWHEEL)
+  WHEN   upRange: hidden if (m == LINEAR)
+  WHEN   valueRange: hidden if (m == LINEAR)
+Mapper
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MapperAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MapperRow
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MapperStep
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Multiplicator
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MultiplicatorAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+MultiplicatorLink
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+OSCFeedback
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   currentCueValue: hidden if !(isButton)
+  WHEN   genericActionValue: hidden if !(isButton)
+  WHEN   loadedCueValue: hidden if !(isButton)
+  WHEN   offLoadedValue: hidden if !(isButton)
+  WHEN   offValue: hidden if !(isButton)
+  WHEN   onLoadedValue: hidden if !(isButton)
+  WHEN   onValue: hidden if !(isButton)
+  WHEN   onlyIfCurrentPage: hidden if ((((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT)) || (sourcePage.num == 0))
+  WHEN   oscOutputRange: hidden if isButton
+  WHEN   sourceColumn: hidden if (((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT))
+  WHEN   sourceID: hidden if true
+  WHEN   sourceNumber: hidden if ((((source != VROTARY) && (source != VABOVEBUTTON)) && (source != VBELOWBUTTON)) && (source != ENCODER))
+  WHEN   sourcePage: hidden if (((source == ENCODER) || (source == GRANDMASTER)) || (source == BLACKOUT))
+  WHEN   sourceRow: hidden if (((source != VBUTTON) || (source == GRANDMASTER)) || (source == BLACKOUT))
+OSCInterface
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+OSCMapping
+  ALWAYS learn
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+OSCOutput
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Preset
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+PresetAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+PresetSubFixtureValues
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+PresetValue
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Programmer
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+SelectionMaster
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+SelectionMasterAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+SoloPoolAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   soloPoolIDTo: hidden if !(thru.bool)
+Stamp
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+StampAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+StampMapping
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   baseValue: hidden if isRel
+TapTempoMultiple
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+Task
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @genericActions: hidden if (targType != "action")
+  WHEN   bundleAction: hidden if (targType != "bundle")
+  WHEN   carouselAction: hidden if (targType != "carousel")
+  WHEN   cuelistAction: hidden if (targType != "cuelist")
+  WHEN   effectAction: hidden if (targType != "effect")
+  WHEN   fade: hidden if (targType == "cuelist") && !(cuelistAction == "htplevel") && !(cuelistAction == "ltplevel") && !(cuelistAction == "flashlevel") && !(cuelistAction == "speed") -> true
+  WHEN   forceFade: hidden if !(((targType == "bundle") && ((bundleAction == "start") || (bundleAction == "stop"))))
+  WHEN   mapperAction: hidden if (targType != "mapper")
+  WHEN   moveFlash: hidden if !(((targType == "bundle") && (bundleAction == "size")))
+  WHEN   moveHTP: hidden if !(((targType == "bundle") && (bundleAction == "size")))
+  WHEN   moveLTP: hidden if !(((targType == "bundle") && (bundleAction == "size")))
+  WHEN   moveSize: hidden if !(((targType == "bundle") && (bundleAction == "size")))
+  WHEN   targetID: hidden if (targType == "action")
+  WHEN   targetIDTo: hidden if (((targType == "action") || (targType == "bundle")) || !(targetThru))
+  WHEN   targetThru: hidden if ((targType == "action") || (targType == "bundle"))
+  WHEN   targetValue: hidden if (targType == "cuelist") && !(cuelistAction == "htplevel") && !(cuelistAction == "ltplevel") && !(cuelistAction == "flashlevel") && !(cuelistAction == "speed") -> true
+  WHEN   trackerAction: hidden if (targType != "tracker")
+TimingPreset
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @delayRepartition: hidden if !(thd)
+  WHEN   @fadeRepartition: hidden if !(thf)
+  WHEN   delayRandom: hidden if !(thd)
+  WHEN   delaySymmetry: hidden if !(thd)
+  WHEN   delayTo: hidden if !(thd)
+  WHEN   fadeRandom: hidden if !(thf)
+  WHEN   fadeSymmetry: hidden if !(thf)
+  WHEN   fadeTo: hidden if !(thf)
+Tracker
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+TrackerAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+VirtualButton
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @genericActions: hidden if (targType != "actions")
+  WHEN   carouselAction: hidden if (targType != "carousel")
+  WHEN   cueID: hidden if !(isLoad)
+  WHEN   cuelistAction: hidden if (targType != "cuelist")
+  WHEN   customColor: hidden if !(useCustomColor.bool)
+  WHEN   effectAction: hidden if (targType != "effect")
+  WHEN   mapperAction: hidden if (targType != "mapper")
+  WHEN   targetID: hidden if ((targType == "disabled") || (targType == "actions"))
+  WHEN   trackerAction: hidden if (targType != "tracker")
+VirtualButtonAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+VirtualFaderAction
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+VirtualFaderButton
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @genericActions: hidden if (targType != "actions")
+  WHEN   carouselAction: hidden if (targType != "carousel")
+  WHEN   cueID: hidden if !(isLoad)
+  WHEN   cuelistAction: hidden if (targType != "cuelist")
+  WHEN   effectAction: hidden if (targType != "effect")
+  WHEN   mapperAction: hidden if (targType != "mapper")
+  WHEN   targetID: hidden if ((isColumn || (targType == "disabled")) || (targType == "actions"))
+  WHEN   trackerAction: hidden if (targType != "tracker")
+VirtualFaderCol
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+VirtualFaderSlider
+  ALWAYS listSize
+  ALWAYS locked
+  ALWAYS miniMode
+  ALWAYS viewUIPosition
+  ALWAYS viewUISize
+  WHEN   @genericActions: hidden if (targType != "actions")
+  WHEN   carouselAction: hidden if (targType != "carousel")
+  WHEN   cuelistAction: hidden if (targType != "cuelist")
+  WHEN   effectAction: hidden if (targType != "effect")
+  WHEN   mapperAction: hidden if (targType != "mapper")
+  WHEN   maxSpeed: hidden if !(needSpeed)
+  WHEN   targetID: hidden if ((isColumn || (targType == "disabled")) || (targType == "actions"))
+  WHEN   trackerAction: hidden if (targType != "tracker")

@@ -301,6 +301,7 @@
           "Control Change",
           "Pitch wheel"
          ],
+         "default": "Note",
          "description": "Sets the type to send"
         }
        }
@@ -436,5 +437,226 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "isOSC",
+      [
+       "eq",
+       [
+        "id",
+        "outputInterfaceType"
+       ],
+       [
+        "lit",
+        "OSC"
+       ]
+      ]
+     ],
+     [
+      "let",
+      "isMIDI",
+      [
+       "eq",
+       [
+        "id",
+        "outputInterfaceType"
+       ],
+       [
+        "lit",
+        "MIDI"
+       ]
+      ]
+     ],
+     [
+      "let",
+      "isPitchWheel",
+      [
+       "and",
+       [
+        "id",
+        "isMIDI"
+       ],
+       [
+        "eq",
+        [
+         "p",
+         "midiType",
+         "data"
+        ],
+        [
+         "id",
+         "PITCHWHEEL"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "midiType",
+      [
+       "not",
+       [
+        "id",
+        "isMIDI"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "midiChannel",
+      [
+       "not",
+       [
+        "id",
+        "isMIDI"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "midiPitchOrNumber",
+      [
+       "or",
+       [
+        "not",
+        [
+         "id",
+         "isMIDI"
+        ]
+       ],
+       [
+        "id",
+        "isPitchWheel"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "midiOutputRange",
+      [
+       "or",
+       [
+        "not",
+        [
+         "id",
+         "isMIDI"
+        ]
+       ],
+       [
+        "id",
+        "isPitchWheel"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "midiOutputRange14b",
+      [
+       "or",
+       [
+        "not",
+        [
+         "id",
+         "isMIDI"
+        ]
+       ],
+       [
+        "not",
+        [
+         "id",
+         "isPitchWheel"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "address",
+      [
+       "not",
+       [
+        "id",
+        "isOSC"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "oscOutputRange",
+      [
+       "not",
+       [
+        "id",
+        "isOSC"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "midiType": {
+    "Note": {
+     "id": "NOTE"
+    },
+    "Control Change": {
+     "id": "CONTROLCHANGE"
+    },
+    "Pitch wheel": {
+     "id": "PITCHWHEEL"
+    }
+   }
+  }
+ }
 }

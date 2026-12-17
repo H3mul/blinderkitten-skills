@@ -71,6 +71,63 @@ class Synthetic(unittest.TestCase):
             show.save()
 
 
+class UIVisibility(Synthetic):
+    """Parameters the BlinderKitten editor hides must not be written (a regression: a hidden Task /fade delayed Start tasks)."""
+
+    def mk(self):
+        run('add', self.f, 'cuelist', '--name', 'L', '--force')
+        run('add', self.f, 'cuelist/@L/cues', '--name', 'c', '--force')
+        return 'cuelist/@L/cues/@c/tasks'
+
+    def task(self):
+        return self.show()['cuelist']['items'][0]['containers']['cues']['items'][0]['containers']['tasks']['items'][0]
+
+    def test_hidden_set_refused(self):
+        tp = self.mk()
+        rc, _, err = run('add', self.f, tp, '--set', '/targetType=Effect', '--set', '/effectAction=Start', '--set', '/fade=1', '--force')
+        self.assertEqual(rc, 2)
+        self.assertIn('hidden in the BlinderKitten UI', err)
+        rc, _, err = run('add', self.f, tp, '--set', '/targetType=Effect', '--set', '/effectAction=Set Size', '--set', '/fade=1', '--force')
+        self.assertEqual(rc, 0, err)    # visible for Set Size
+
+    def test_always_hidden_refused(self):
+        run('add', self.f, 'cuelist', '--name', 'L', '--force')
+        rc, _, err = run('set', self.f, 'cuelist/@L', '--set', '/miniMode=true', '--force')
+        self.assertEqual(rc, 2)
+
+    def test_switching_action_clears_stale_hidden_value(self):
+        tp = self.mk()
+        run('add', self.f, tp, '--set', '/targetType=Effect', '--set', '/effectAction=Set Size', '--set', '/fade=1', '--force')
+        self.assertIn('/fade', [p['controlAddress'] for p in self.task()['parameters']])
+        rc, _, err = run('set', self.f, tp + '/@[0]', '--set', '/effectAction=Start', '--force')
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn('/fade', [p['controlAddress'] for p in self.task()['parameters']])   # what the app does itself on that change
+
+    def test_lint_reports_existing_hidden_value(self):
+        tp = self.mk()
+        run('add', self.f, tp, '--set', '/targetType=Effect', '--set', '/effectAction=Set Size', '--set', '/fade=1', '--force')
+        d = self.show()
+        t = d['cuelist']['items'][0]['containers']['cues']['items'][0]['containers']['tasks']['items'][0]
+        t['parameters'] = [p for p in t['parameters'] if p['controlAddress'] != '/effectAction'] + [{'value': 'Start', 'controlAddress': '/effectAction'}]
+        sch = bk.Schema()
+        probs = bk.ui_problems(d, sch)
+        self.assertTrue(any('/fade' in p and 'hidden in the BlinderKitten UI' in p for p in probs), probs)
+
+    def test_hidden_container_refused_until_revealed(self):
+        run('add', self.f, 'fixtureType', '--name', 'T', '--force')
+        run('add', self.f, 'fixtureType/@T/channels', '--set', '/dmxChannel=1', '--force')
+        rc, _, err = run('add', self.f, 'fixtureType/@T/channels/@[0]/logicalChannels', '--set', '/dmxRange=[0, 9]', '--force')
+        self.assertEqual(rc, 2)
+        self.assertIn('hidden in the BlinderKitten UI', err)
+        run('set', self.f, 'fixtureType/@T/channels/@[0]', '--set', '/multipleAttributesChannel=true', '--force')
+        rc, _, err = run('add', self.f, 'fixtureType/@T/channels/@[0]/logicalChannels', '--set', '/dmxRange=[0, 9]', '--force')
+        self.assertEqual(rc, 0, err)
+
+    def test_omitted_enum_means_first_option(self):
+        sch = bk.Schema()
+        self.assertEqual(sch.params(sch.resolve({'$ref': 'Task.schema.json'}))['/effectAction']['default'], 'Start')
+
+
 class Refs(unittest.TestCase):
     def setUp(self):
         d = tempfile.mkdtemp()

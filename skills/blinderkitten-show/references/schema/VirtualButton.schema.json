@@ -104,7 +104,8 @@
           "Tap tempo",
           "Double Speed",
           "Half Speed"
-         ]
+         ],
+         "default": "Start"
         }
        }
       }
@@ -181,7 +182,8 @@
           "Load",
           "Load and Go",
           "Go random"
-         ]
+         ],
+         "default": "Go"
         }
        }
       }
@@ -256,7 +258,8 @@
           "Tap tempo",
           "Double Speed",
           "Half Speed"
-         ]
+         ],
+         "default": "Start"
         }
        }
       }
@@ -324,7 +327,8 @@
           "Start",
           "Stop",
           "Toggle"
-         ]
+         ],
+         "default": "Start"
         }
        }
       }
@@ -447,7 +451,8 @@
           "Mapper",
           "Tracker",
           "Generic Actions"
-         ]
+         ],
+         "default": "Cuelist"
         }
        }
       }
@@ -471,7 +476,8 @@
           "Start",
           "Stop",
           "Toggle"
-         ]
+         ],
+         "default": "Start"
         }
        }
       }
@@ -565,5 +571,280 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "VirtualButton"
+ "x-type": "VirtualButton",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "targType",
+      [
+       "p",
+       "targetType",
+       "data"
+      ]
+     ],
+     [
+      "hide",
+      "cuelistAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "cuelist"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "effectAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "effect"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "carouselAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "carousel"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "mapperAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "mapper"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "trackerAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "tracker"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "@genericActions",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "actions"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "targetID",
+      [
+       "or",
+       [
+        "eq",
+        [
+         "id",
+         "targType"
+        ],
+        [
+         "lit",
+         "disabled"
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "targType"
+        ],
+        [
+         "lit",
+         "actions"
+        ]
+       ]
+      ]
+     ],
+     [
+      "let",
+      "isLoad",
+      [
+       "eq",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "cuelist"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "cueID",
+      [
+       "not",
+       [
+        "id",
+        "isLoad"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "customColor",
+      [
+       "not",
+       [
+        "p",
+        "useCustomColor",
+        "bool"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "targetType": {
+    "Cuelist": "cuelist",
+    "Effect": "effect",
+    "Carousel": "carousel",
+    "Mapper": "mapper",
+    "Tracker": "tracker",
+    "Generic Actions": "actions"
+   },
+   "cuelistAction": {
+    "Go": "go",
+    "Go back": "goback",
+    "Go instant": "goinstant",
+    "Go back instant": "gobackinstant",
+    "Off": "off",
+    "Toggle": "toggle",
+    "Flash": "flash",
+    "Swop": "swop",
+    "Timed flash": "flashtimed",
+    "Timed swop": "swoptimed",
+    "Load": "load",
+    "Load and Go": "loadandgo",
+    "Go random": "gorandom"
+   },
+   "effectAction": {
+    "Start": "start",
+    "Stop": "stop",
+    "Toggle": "toggle",
+    "Flash": "flash",
+    "Swop": "swop",
+    "Tap tempo": "taptempo",
+    "Double Speed": "doublespeed",
+    "Half Speed": "halfspeed"
+   },
+   "carouselAction": {
+    "Start": "start",
+    "Stop": "stop",
+    "Toggle": "toggle",
+    "Flash": "flash",
+    "Swop": "swop",
+    "Tap tempo": "taptempo",
+    "Double Speed": "doublespeed",
+    "Half Speed": "halfspeed"
+   },
+   "mapperAction": {
+    "Start": "start",
+    "Stop": "stop",
+    "Toggle": "toggle"
+   },
+   "trackerAction": {
+    "Start": "start",
+    "Stop": "stop",
+    "Toggle": "toggle"
+   }
+  }
+ }
 }

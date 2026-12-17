@@ -458,7 +458,8 @@
           "XY",
           "XZ",
           "YZ"
-         ]
+         ],
+         "default": "XY"
         }
        }
       }
@@ -594,5 +595,61 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "Layout"
+ "x-type": "Layout",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "trackerPlane": {
+    "XY": "XY",
+    "XZ": "XZ",
+    "YZ": "YZ"
+   }
+  }
+ }
 }

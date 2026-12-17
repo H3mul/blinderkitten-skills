@@ -95,7 +95,8 @@
           "Delay to",
           "Fade from",
           "Fade to"
-         ]
+         ],
+         "default": "Delay from"
         }
        }
       }
@@ -316,5 +317,62 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "PresetAction"
+ "x-type": "PresetAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "component": {
+    "Delay from": "dFrom",
+    "Delay to": "dTo",
+    "Fade from": "fFrom",
+    "Fade to": "fTo"
+   }
+  }
+ }
 }

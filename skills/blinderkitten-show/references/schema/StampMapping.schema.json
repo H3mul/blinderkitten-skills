@@ -251,6 +251,7 @@
           "Green",
           "Blue"
          ],
+         "default": "Luma",
          "description": "wich value of the pixel do you want ?"
         }
        }
@@ -275,7 +276,8 @@
           "Relative",
           "Absolute",
           "Attracted"
-         ]
+         ],
+         "default": "Relative"
         }
        }
       }
@@ -342,5 +344,104 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "isRel",
+      [
+       "eq",
+       [
+        "p",
+        "stampMode",
+        "data"
+       ],
+       [
+        "lit",
+        "relative"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "baseValue",
+      [
+       "id",
+       "isRel"
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "pixelValue": {
+    "Luma": {
+     "id": "Luma"
+    },
+    "Red": {
+     "id": "R"
+    },
+    "Green": {
+     "id": "G"
+    },
+    "Blue": {
+     "id": "B"
+    }
+   },
+   "stampMode": {
+    "Relative": "relative",
+    "Absolute": "absolute",
+    "Attracted": "attracted"
+   }
+  }
+ }
 }

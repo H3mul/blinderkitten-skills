@@ -87,6 +87,7 @@
           "Latest Takes Precedence",
           "Highest Takes Precedence"
          ],
+         "default": "Latest Takes Precedence",
          "description": "Type of channel"
         }
        }
@@ -240,5 +241,60 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "ChannelType"
+ "x-type": "ChannelType",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "channelMode": {
+    "Latest Takes Precedence": "LTP",
+    "Highest Takes Precedence": "HTP"
+   }
+  }
+ }
 }

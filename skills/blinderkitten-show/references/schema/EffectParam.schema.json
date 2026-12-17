@@ -208,7 +208,8 @@
           "Relative",
           "Absolute",
           "Attracted"
-         ]
+         ],
+         "default": "Relative"
         }
        }
       }
@@ -535,5 +536,90 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "isRel",
+      [
+       "eq",
+       [
+        "p",
+        "effectMode",
+        "data"
+       ],
+       [
+        "lit",
+        "relative"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "baseValue",
+      [
+       "id",
+       "isRel"
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "effectMode": {
+    "Relative": "relative",
+    "Absolute": "absolute",
+    "Attracted": "attracted"
+   }
+  }
+ }
 }

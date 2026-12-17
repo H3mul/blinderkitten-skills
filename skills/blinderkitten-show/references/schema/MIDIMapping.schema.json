@@ -258,6 +258,7 @@
           "Linear",
           "Encoder"
          ],
+         "default": "Linear",
          "description": "Set the mode of this mapping."
         }
        }
@@ -327,6 +328,7 @@
           "Control Change",
           "Pitch wheel"
          ],
+         "default": "Note",
          "description": "Sets the type to check"
         }
        }
@@ -450,5 +452,238 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "learn",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "m",
+      [
+       "p",
+       "mode",
+       "data"
+      ]
+     ],
+     [
+      "hide",
+      "upRange",
+      [
+       "eq",
+       [
+        "id",
+        "m"
+       ],
+       [
+        "id",
+        "LINEAR"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "downRange",
+      [
+       "eq",
+       [
+        "id",
+        "m"
+       ],
+       [
+        "id",
+        "LINEAR"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "valueRange",
+      [
+       "eq",
+       [
+        "id",
+        "m"
+       ],
+       [
+        "id",
+        "LINEAR"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "pitchOrNumber",
+      [
+       "eq",
+       [
+        "p",
+        "type",
+        "data"
+       ],
+       [
+        "id",
+        "PITCHWHEEL"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "inputRange",
+      [
+       "or",
+       [
+        "eq",
+        [
+         "p",
+         "type",
+         "data"
+        ],
+        [
+         "id",
+         "PITCHWHEEL"
+        ]
+       ],
+       [
+        "ne",
+        [
+         "id",
+         "m"
+        ],
+        [
+         "id",
+         "LINEAR"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "inputRange14b",
+      [
+       "or",
+       [
+        "ne",
+        [
+         "p",
+         "type",
+         "data"
+        ],
+        [
+         "id",
+         "PITCHWHEEL"
+        ]
+       ],
+       [
+        "ne",
+        [
+         "id",
+         "m"
+        ],
+        [
+         "id",
+         "LINEAR"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "learnRange",
+      [
+       "ne",
+       [
+        "id",
+        "m"
+       ],
+       [
+        "id",
+        "LINEAR"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "mode": {
+    "Linear": {
+     "id": "LINEAR"
+    },
+    "Encoder": {
+     "id": "ENCODER"
+    }
+   },
+   "type": {
+    "Note": {
+     "id": "NOTE"
+    },
+    "Control Change": {
+     "id": "CONTROLCHANGE"
+    },
+    "Pitch wheel": {
+     "id": "PITCHWHEEL"
+    }
+   }
+  }
+ }
 }

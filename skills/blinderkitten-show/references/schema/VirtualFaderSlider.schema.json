@@ -93,7 +93,8 @@
          "enum": [
           "Size",
           "Speed"
-         ]
+         ],
+         "default": "Size"
         }
        }
       }
@@ -122,7 +123,8 @@
           "Cross fade",
           "Up fade",
           "Down fade"
-         ]
+         ],
+         "default": "HTP Level"
         }
        }
       }
@@ -166,7 +168,8 @@
          "enum": [
           "Size",
           "Speed"
-         ]
+         ],
+         "default": "Size"
         }
        }
       }
@@ -232,7 +235,8 @@
          "type": "string",
          "enum": [
           "Size"
-         ]
+         ],
+         "default": "Size"
         }
        }
       }
@@ -336,7 +340,8 @@
           "Mapper",
           "Tracker",
           "Generic Actions"
-         ]
+         ],
+         "default": "disabled"
         }
        }
       }
@@ -358,7 +363,8 @@
          "type": "string",
          "enum": [
           "Size"
-         ]
+         ],
+         "default": "Size"
         }
        }
       }
@@ -431,5 +437,264 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "VirtualFaderSlider"
+ "x-type": "VirtualFaderSlider",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "targType",
+      [
+       "p",
+       "targetType",
+       "data"
+      ]
+     ],
+     [
+      "let",
+      "isColumn",
+      [
+       "eq",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "column"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "cuelistAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "cuelist"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "effectAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "effect"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "carouselAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "carousel"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "mapperAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "mapper"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "trackerAction",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "tracker"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "@genericActions",
+      [
+       "ne",
+       [
+        "id",
+        "targType"
+       ],
+       [
+        "lit",
+        "actions"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "targetID",
+      [
+       "or",
+       [
+        "or",
+        [
+         "id",
+         "isColumn"
+        ],
+        [
+         "eq",
+         [
+          "id",
+          "targType"
+         ],
+         [
+          "lit",
+          "disabled"
+         ]
+        ]
+       ],
+       [
+        "eq",
+        [
+         "id",
+         "targType"
+        ],
+        [
+         "lit",
+         "actions"
+        ]
+       ]
+      ]
+     ],
+     [
+      "let",
+      "needSpeed",
+      [
+       "lit",
+       false
+      ]
+     ],
+     [
+      "hide",
+      "maxSpeed",
+      [
+       "not",
+       [
+        "id",
+        "needSpeed"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "targetType": {
+    "disabled": "disabled",
+    "Same as column": "column",
+    "Cuelist": "cuelist",
+    "Effect": "effect",
+    "Carousel": "carousel",
+    "Mapper": "mapper",
+    "Tracker": "tracker",
+    "Generic Actions": "actions"
+   },
+   "cuelistAction": {
+    "HTP Level": "htplevel",
+    "LTP Level": "ltplevel",
+    "Flash Level": "flashlevel",
+    "HTP LTP Levels": "htpltplevel",
+    "Chaser Speed": "speed",
+    "Cross fade": "crossfade",
+    "Up fade": "upfade",
+    "Down fade": "downfade"
+   },
+   "effectAction": {
+    "Size": "size",
+    "Speed": "speed"
+   },
+   "carouselAction": {
+    "Size": "size",
+    "Speed": "speed"
+   },
+   "mapperAction": {
+    "Size": "size"
+   },
+   "trackerAction": {
+    "Size": "size"
+   }
+  }
+ }
 }

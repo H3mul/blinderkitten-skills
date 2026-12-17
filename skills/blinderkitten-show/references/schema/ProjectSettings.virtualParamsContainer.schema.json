@@ -220,6 +220,7 @@
           "Single",
           "Column"
          ],
+         "default": "Single",
          "description": "Single copies elements on only one element, column assign target to all elements in selected column"
         }
        }

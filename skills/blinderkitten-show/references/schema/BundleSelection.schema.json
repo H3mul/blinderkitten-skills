@@ -90,6 +90,7 @@
           "+",
           "-"
          ],
+         "default": "+",
          "description": "Do you wan to add or remove elements to selection ?"
         }
        }
@@ -249,6 +250,7 @@
           "Tracker",
           "Solo pool"
          ],
+         "default": "Cuelist",
          "description": "What kinf of element are you targetting ?"
         }
        }
@@ -337,5 +339,93 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "th",
+      [
+       "p",
+       "thru",
+       "data"
+      ]
+     ],
+     [
+      "hide",
+      "lastID",
+      [
+       "not",
+       [
+        "id",
+        "th"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "action": {
+    "+": "add",
+    "-": "remove"
+   },
+   "targetType": {
+    "Cuelist": "cuelist",
+    "Effect": "effect",
+    "Carousel": "carousel",
+    "Mapper": "mapper",
+    "Tracker": "tracker",
+    "Solo pool": "solopool"
+   }
+  }
+ }
 }

@@ -204,7 +204,7 @@ def select_item(items, sel, where, idf=item_id):
     return hits[0]
 
 
-def walk(show, sch, path):
+def walk(show, sch, path, write=False):
     """-> (instance node, schema node, parent items list or None, parent manager node)."""
     segs = [s for s in path.split('/') if s]
     if not segs:
@@ -230,6 +230,10 @@ def walk(show, sch, path):
             ch = sch.children(snode)
             if seg not in ch:
                 raise BKError(f'{where}: no container {seg!r}; has {sorted(ch)}')
+            if write and 'x-ui' in snode:
+                hid, _ = ui_state(snode, inst, sch.params(snode))
+                if hid.get('/@' + seg) is True:
+                    raise BKError(f'{where}/{seg}: this container is hidden in the BlinderKitten UI for the item\'s current settings, so the user could not see or correct what is written there; change the setting that reveals it first (see the reference)')
             inst = inst.setdefault('containers', {}).setdefault(seg, {})
             snode = sch.resolve(ch[seg])
             parent_list = None
@@ -281,8 +285,122 @@ def check_value(addr, v, spec):
     return float(v) if t == 'number' and isinstance(v, int) else v
 
 
+# ---------------------------------------------------------------- UI visibility
+# The app hides some parameters (hideInEditor) always or depending on other parameters. A value written to a parameter the user
+# cannot see is a side effect they cannot find or fix, so mutations refuse it and lint reports it. The schema carries the app's own
+# show/hide logic as a small program (x-ui); see maintainers/ui_visibility.py for its grammar.
+def _tv(x):
+    return None if x is None else bool(x)
+
+
+def ui_state(snode, inst, specs):
+    """-> (hidden, resets): hidden maps addr -> True/False/None(unknown); resets = [(addr, value)] the app would apply."""
+    ui = snode.get('x-ui')
+    if not ui:
+        return {}, []
+    enums = ui.get('enums', {})
+    vals = {}
+    for addr, spec in specs.items():
+        p = param_get(inst, addr)
+        if p is not None and 'value' in p:
+            vals[addr] = p['value']
+        elif 'default' in spec:
+            vals[addr] = spec['default']
+    env = {}
+    consts = {d['id'] for m in enums.values() for d in m.values() if isinstance(d, dict)}
+
+    def conv(short, key):
+        d = enums.get(short, {}).get(key, key)
+        return ('ID', d['id']) if isinstance(d, dict) else d
+
+    def ev(n):
+        k = n[0]
+        if k == 'lit': return n[1]
+        if k == 'id':
+            return env[n[1]] if n[1] in env else ('ID', n[1]) if n[1] in consts else None   # unknown identifier: unknown
+        if k == 'unk': return None
+        if k == 'p':
+            raw = vals.get('/' + n[1])
+            if raw is None: return None
+            if n[1] in enums and n[2] != 'key': return conv(n[1], raw)
+            return bool(raw) if n[2] == 'bool' else raw
+        if k == 'not':
+            a = _tv(ev(n[1]))
+            return None if a is None else not a
+        if k in ('and', 'or'):
+            a, b = _tv(ev(n[1])), _tv(ev(n[2]))
+            if k == 'and': return False if (a is False or b is False) else None if (a is None or b is None) else True
+            return True if (a is True or b is True) else None if (a is None or b is None) else False
+        if k in ('eq', 'ne'):
+            a, b = ev(n[1]), ev(n[2])
+            if a is None or b is None: return None
+            if isinstance(a, tuple) != isinstance(b, tuple): return None      # unresolved identifier vs value: unknown
+            num = isinstance(a, (int, float)) and isinstance(b, (int, float))
+            same = (a == b) if (num or isinstance(a, tuple)) else str(a) == str(b)
+            return same if k == 'eq' else not same
+        return None
+
+    hid, resets = {}, []
+
+    def run(prog, h, v, certain, top, ctor):
+        for st in prog:
+            k = st[0]
+            if k == 'let':
+                env[st[1]] = ev(st[2])
+            elif k == 'hide':
+                r = ev(st[2])
+                weak = top and not ctor and st[2][0] == 'lit'    # unconditional hide in a helper function: when it runs is unknown
+                h['/' + st[1]] = bool(r) if (r is not None and certain and not weak) else None
+            elif k == 'setv':
+                if certain:
+                    resets.append(('/' + st[1], st[2]))
+            elif k == 'if':
+                c = _tv(ev(st[1]))
+                if c is True: run(st[2], h, v, certain, False, ctor)
+                elif c is False: run(st[3], h, v, certain, False, ctor)
+                else:
+                    ha, hb = dict(h), dict(h)
+                    run(st[2], ha, v, False, False, ctor); run(st[3], hb, v, False, False, ctor)
+                    for key in set(ha) | set(hb):
+                        h[key] = ha.get(key) if ha.get(key) == hb.get(key) else None
+
+    for f in ui['programs']:
+        run(f['prog'], hid, vals, True, True, f['ctor'])
+    return hid, resets
+
+
+def ui_hidden_conflicts(snode, inst, specs, addrs=None):
+    """Parameters that are definitely hidden in the UI right now yet carry a non-default value."""
+    hid, _ = ui_state(snode, inst, specs)
+    out = []
+    for p in inst.get('parameters', []):
+        a = p.get('controlAddress')
+        spec = specs.get(a)
+        if spec is None or hid.get(a) is not True or (addrs is not None and a not in addrs):
+            continue
+        d = spec.get('default')    # no default: "empty" (None, "", [])
+        if p.get('value') != d and not ('default' not in spec and p.get('value') in (None, '', [])):
+            out.append((a, p.get('value'), d))
+    return out
+
+
+def ui_problems(data, sch):
+    out = []
+    for where, inst, snode in walk_nodes(data, sch):
+        if 'x-ui' not in snode:
+            continue
+        for a, v, d in ui_hidden_conflicts(snode, inst, sch.params(snode)):
+            out.append(f'{where}{a}: {v!r} (default {d!r}) but this parameter is hidden in the BlinderKitten UI for the item\'s current settings: the user cannot see or correct it')
+        hid, _ = ui_state(snode, inst, sch.params(snode))
+        for k, c in inst.get('containers', {}).items():
+            if hid.get('/@' + k) is True and (c.get('items') or c.get('parameters')):
+                out.append(f'{where}/{k}: has content but this container is hidden in the BlinderKitten UI for the item\'s current settings: the user cannot see or correct it')
+    return out
+
+
 def apply_sets(show, sch, inst, snode, sets):
     specs = sch.params(snode)
+    touched = []
     for s in sets or []:
         if '=' not in s:
             raise BKError(f'--set expects /addr=value, got {s!r}')
@@ -291,6 +409,17 @@ def apply_sets(show, sch, inst, snode, sets):
             raise BKError(f'{snode.get("title")}: unknown parameter {addr!r}; known: {sorted(specs)}')
         v = check_value(addr, resolve_refs(show, parse_value(raw), specs[addr], sch), specs[addr])
         param_set(inst, addr, v, specs[addr])
+        touched.append(addr)
+    if touched and 'x-ui' in snode:
+        bad = ui_hidden_conflicts(snode, inst, specs, set(touched))
+        if bad:
+            a, v, d = bad[0]
+            raise BKError(f'{a}={v!r}: this parameter is hidden in the BlinderKitten UI for these settings, so the user could not see or correct it. '
+                          f'Do not set it (default {d!r}); see `schema <Class>` and the reference for what makes it visible')
+        hid, resets = ui_state(snode, inst, specs)
+        for a, val in resets:    # what the app does itself when it hides a parameter
+            if hid.get(a) is True and a in specs and param_get(inst, a) is not None:
+                param_set(inst, a, val, specs[a])
 
 
 # ---------------------------------------------------------------- commands
@@ -358,10 +487,15 @@ def cmd_get(a, sch):
         print(f'items: {len(inst.get("items", []))}')
 
 
-def table(sch, snode):
+def table(sch, snode, inst=None):
     lines = [f'# {snode.get("title")}' + (f'  type="{snode["x-type"]}"' if snode.get('x-type') else '')]
+    hid, _ = ui_state(snode, inst or {}, {} if inst is None else sch.params(snode))   # class view: no values, only unconditional hides are certain
     for addr, spec in sorted(sch.params(snode).items()):
         bits = [spec.get('type', '?')]
+        if hid.get(addr) is True:
+            bits.append('HIDDEN IN UI' + (' (never shown; do not write)' if inst is None else ' for this item (do not write)'))
+        elif addr in hid:
+            bits.append('UI: shown only for some settings of other parameters (see UI_HIDDEN.txt; `schema SHOW PATH` evaluates it for an item)')
         if 'enum' in spec:
             bits.append('one of ' + json.dumps(spec['enum']))
         if 'default' in spec:
@@ -382,8 +516,9 @@ def table(sch, snode):
 def cmd_schema(a, sch):
     if a.show_or_class.endswith(('.olga', '.json')) and a.path:
         show = Show(a.show_or_class)
-        _, snode, _, _ = walk(show, sch, a.path)
+        inst, snode, _, _ = walk(show, sch, a.path)
     else:
+        inst = None
         name = a.show_or_class if a.show_or_class.endswith('.schema.json') else a.show_or_class + '.schema.json'
         snode = sch.resolve({'$ref': name})
         if 'allOf' in snode and 'parameters' not in snode['properties']:
@@ -394,7 +529,7 @@ def cmd_schema(a, sch):
             for cls, types in sorted(by.items()):
                 print(f'  {cls}: ' + ', '.join(f'"{t}"' for t in types))
             return
-    print(json.dumps(snode, indent=1) if a.json else table(sch, snode))
+    print(json.dumps(snode, indent=1) if a.json else table(sch, snode, inst))
 
 
 def cmd_tree(a, sch):
@@ -452,7 +587,7 @@ def new_item(sch, iref, name, typ, sets, show, inst_mgr):
 
 def add_item(show, sch, path, name=None, typ=None, sets=()):
     """Library entry point: append a new item to the manager at PATH and return it (nothing is written to disk)."""
-    inst, snode, _, _ = walk(show, sch, path)
+    inst, snode, _, _ = walk(show, sch, path, write=True)
     iref = sch.item_ref(snode)
     if iref is None:
         raise BKError(f'{path} is not a manager (no items)')
@@ -469,14 +604,14 @@ def cmd_add(a, sch):
 
 def cmd_set(a, sch):
     show = Show(a.show)
-    inst, snode, _, _ = walk(show, sch, a.path)
+    inst, snode, _, _ = walk(show, sch, a.path, write=True)
     apply_sets(show, sch, inst, snode, a.set)
     finish(a, show, sch, f'set {len(a.set)} parameter(s) on {a.path}')
 
 
 def cmd_del(a, sch):
     show = Show(a.show)
-    inst, _, plist, _ = walk(show, sch, a.path)
+    inst, _, plist, _ = walk(show, sch, a.path, write=True)
     if plist is None:
         raise BKError('del needs an item path ending in @selector')
     plist.remove(inst)
@@ -656,7 +791,7 @@ _warned_missing_jsonschema = False
 
 
 def lint(data, sch):
-    problems = duplicates(data, sch) + dangling(data, sch) + bad_channel_types(data, sch)
+    problems = duplicates(data, sch) + dangling(data, sch) + bad_channel_types(data, sch) + ui_problems(data, sch)
     se = schema_errors(data, sch)
     if se is None:
         global _warned_missing_jsonschema

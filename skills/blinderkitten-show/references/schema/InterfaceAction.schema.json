@@ -371,6 +371,7 @@
           "Control Change",
           "Pitch wheel"
          ],
+         "default": "Note",
          "description": "Sets the type to send"
         }
        }
@@ -533,6 +534,7 @@
           "Float",
           "String"
          ],
+         "default": "Trigger",
          "description": "Sets the type to send"
         }
        }
@@ -600,5 +602,418 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "InterfaceAction"
+ "x-type": "InterfaceAction",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "if",
+      [
+       "eq",
+       [
+        "id",
+        "actionType"
+       ],
+       [
+        "id",
+        "MIDI_SEND"
+       ]
+      ],
+      [
+       [
+        "hide",
+        "midiValue7b",
+        [
+         "or",
+         [
+          "p",
+          "linkValueWithInput",
+          "bool"
+         ],
+         [
+          "eq",
+          [
+           "p",
+           "midiType",
+           "data"
+          ],
+          [
+           "id",
+           "PITCHWHEEL"
+          ]
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "midiValue14b",
+        [
+         "or",
+         [
+          "p",
+          "linkValueWithInput",
+          "bool"
+         ],
+         [
+          "ne",
+          [
+           "p",
+           "midiType",
+           "data"
+          ],
+          [
+           "id",
+           "PITCHWHEEL"
+          ]
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "midiOutputRange",
+        [
+         "or",
+         [
+          "not",
+          [
+           "p",
+           "linkValueWithInput",
+           "bool"
+          ]
+         ],
+         [
+          "eq",
+          [
+           "p",
+           "midiType",
+           "data"
+          ],
+          [
+           "id",
+           "PITCHWHEEL"
+          ]
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "midiOutputRange14b",
+        [
+         "or",
+         [
+          "not",
+          [
+           "p",
+           "linkValueWithInput",
+           "bool"
+          ]
+         ],
+         [
+          "ne",
+          [
+           "p",
+           "midiType",
+           "data"
+          ],
+          [
+           "id",
+           "PITCHWHEEL"
+          ]
+         ]
+        ]
+       ],
+       [
+        "hide",
+        "midiPitchOrNumber",
+        [
+         "eq",
+         [
+          "p",
+          "midiType",
+          "data"
+         ],
+         [
+          "id",
+          "PITCHWHEEL"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "if",
+        [
+         "eq",
+         [
+          "id",
+          "actionType"
+         ],
+         [
+          "id",
+          "OSC_SEND"
+         ]
+        ],
+        [
+         [
+          "let",
+          "t",
+          [
+           "p",
+           "valueType",
+           "data"
+          ]
+         ],
+         [
+          "hide",
+          "linkValueWithInput",
+          [
+           "and",
+           [
+            "and",
+            [
+             "ne",
+             [
+              "id",
+              "t"
+             ],
+             [
+              "id",
+              "BOOLEAN"
+             ]
+            ],
+            [
+             "ne",
+             [
+              "id",
+              "t"
+             ],
+             [
+              "id",
+              "INTEGER"
+             ]
+            ]
+           ],
+           [
+            "ne",
+            [
+             "id",
+             "t"
+            ],
+            [
+             "id",
+             "FLOAT"
+            ]
+           ]
+          ]
+         ],
+         [
+          "hide",
+          "boolOutputValue",
+          [
+           "or",
+           [
+            "ne",
+            [
+             "id",
+             "t"
+            ],
+            [
+             "id",
+             "BOOLEAN"
+            ]
+           ],
+           [
+            "p",
+            "linkValueWithInput",
+            "bool"
+           ]
+          ]
+         ],
+         [
+          "hide",
+          "intOutputValue",
+          [
+           "or",
+           [
+            "ne",
+            [
+             "id",
+             "t"
+            ],
+            [
+             "id",
+             "INTEGER"
+            ]
+           ],
+           [
+            "p",
+            "linkValueWithInput",
+            "bool"
+           ]
+          ]
+         ],
+         [
+          "hide",
+          "floatOutputValue",
+          [
+           "or",
+           [
+            "ne",
+            [
+             "id",
+             "t"
+            ],
+            [
+             "id",
+             "FLOAT"
+            ]
+           ],
+           [
+            "p",
+            "linkValueWithInput",
+            "bool"
+           ]
+          ]
+         ],
+         [
+          "hide",
+          "stringOutputValue",
+          [
+           "ne",
+           [
+            "id",
+            "t"
+           ],
+           [
+            "id",
+            "STRING"
+           ]
+          ]
+         ],
+         [
+          "hide",
+          "oscOutputRange",
+          [
+           "not",
+           [
+            "and",
+            [
+             "or",
+             [
+              "eq",
+              [
+               "id",
+               "t"
+              ],
+              [
+               "id",
+               "INTEGER"
+              ]
+             ],
+             [
+              "eq",
+              [
+               "id",
+               "t"
+              ],
+              [
+               "id",
+               "FLOAT"
+              ]
+             ]
+            ],
+            [
+             "p",
+             "linkValueWithInput",
+             "bool"
+            ]
+           ]
+          ]
+         ]
+        ],
+        []
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "midiType": {
+    "Note": {
+     "id": "NOTE"
+    },
+    "Control Change": {
+     "id": "CONTROLCHANGE"
+    },
+    "Pitch wheel": {
+     "id": "PITCHWHEEL"
+    }
+   },
+   "valueType": {
+    "Trigger": {
+     "id": "TRIGGER"
+    },
+    "Boolean": {
+     "id": "BOOLEAN"
+    },
+    "Integer": {
+     "id": "INTEGER"
+    },
+    "Float": {
+     "id": "FLOAT"
+    },
+    "String": {
+     "id": "STRING"
+    }
+   }
+  }
+ }
 }

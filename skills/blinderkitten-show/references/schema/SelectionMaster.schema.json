@@ -222,6 +222,7 @@
           "Inhibit",
           "Offset"
          ],
+         "default": "Scale",
          "description": "type of master you want"
         }
        }
@@ -358,5 +359,67 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "SelectionMaster"
+ "x-type": "SelectionMaster",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "masterMode": {
+    "Scale": {
+     "id": "SCALE"
+    },
+    "Inhibit": {
+     "id": "INHIBIT"
+    },
+    "Offset": {
+     "id": "OFFSET"
+    }
+   }
+  }
+ }
 }

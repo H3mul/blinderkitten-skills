@@ -330,6 +330,7 @@
           "Right",
           "Hidden"
          ],
+         "default": "Centered",
          "description": "Position of your labels for this path"
         }
        }
@@ -443,6 +444,7 @@
           "Top to bottom",
           "Bottom to top"
          ],
+         "default": "Left to right",
          "description": "Grid orientation"
         }
        }
@@ -832,6 +834,7 @@
           "Bezier",
           "Preset"
          ],
+         "default": "Point",
          "description": "Type of path"
         }
        }
@@ -928,5 +931,450 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BKPath"
+ "x-type": "BKPath",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "t",
+      [
+       "p",
+       "type",
+       "data"
+      ]
+     ],
+     [
+      "hide",
+      "endPosition",
+      [
+       "and",
+       [
+        "ne",
+        [
+         "id",
+         "t"
+        ],
+        [
+         "id",
+         "PATH_LINE"
+        ]
+       ],
+       [
+        "ne",
+        [
+         "id",
+         "t"
+        ],
+        [
+         "id",
+         "PATH_BEZIER"
+        ]
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "bezierFirstHandle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_BEZIER"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "bezierSecondHandle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_BEZIER"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "rodSize",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_ROD"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "rodAngle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_ROD"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "size",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "gridAngle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "numberPerLine",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "orientation",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "zigZag",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "reverseLines",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_GRID"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "radius",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_CIRCLE"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "fromAngle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_CIRCLE"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "toAngle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_CIRCLE"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "presetID",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_PRESET"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "presetScale",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_PRESET"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "presetAngle",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_PRESET"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "strokeColor",
+      [
+       "not",
+       [
+        "p",
+        "overrideStrokeColor",
+        "bool"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "fillColor",
+      [
+       "not",
+       [
+        "p",
+        "overrideFillColor",
+        "bool"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "@actions",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_POINT"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "customText",
+      [
+       "ne",
+       [
+        "id",
+        "t"
+       ],
+       [
+        "id",
+        "PATH_POINT"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "type": {
+    "Point": {
+     "id": "PATH_POINT"
+    },
+    "Line": {
+     "id": "PATH_LINE"
+    },
+    "Rod": {
+     "id": "PATH_ROD"
+    },
+    "Grid": {
+     "id": "PATH_GRID"
+    },
+    "Circle": {
+     "id": "PATH_CIRCLE"
+    },
+    "Bezier": {
+     "id": "PATH_BEZIER"
+    },
+    "Preset": {
+     "id": "PATH_PRESET"
+    }
+   },
+   "orientation": {
+    "Left to right": {
+     "id": "GRID_LR"
+    },
+    "Right to left": {
+     "id": "GRID_RL"
+    },
+    "Top to bottom": {
+     "id": "GRID_TB"
+    },
+    "Bottom to top": {
+     "id": "GRID_BT"
+    }
+   },
+   "labelPosition": {
+    "Centered": {
+     "id": "CENTER"
+    },
+    "Top": {
+     "id": "TOP"
+    },
+    "Bottom": {
+     "id": "BOTTOM"
+    },
+    "Left": {
+     "id": "LEFT"
+    },
+    "Right": {
+     "id": "RIGHT"
+    },
+    "Hidden": {
+     "id": "HIDDEN"
+    }
+   }
+  }
+ }
 }

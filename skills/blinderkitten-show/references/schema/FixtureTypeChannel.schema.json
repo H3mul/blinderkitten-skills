@@ -162,6 +162,7 @@
           "Fade",
           "Snap"
          ],
+         "default": "Fade",
          "description": "Is ths channel allowed to fade or should it jump to his new value ?"
         }
        }
@@ -364,7 +365,8 @@
           "8bits",
           "16bits",
           "Fine channel only"
-         ]
+         ],
+         "default": "8bits"
         }
        }
       }
@@ -482,5 +484,162 @@
   "Modules/juce_organicui/controllable/ControllableContainer.cpp",
   "Modules/juce_organicui/inspectable/Inspectable.cpp"
  ],
- "x-type": "BaseItem"
+ "x-type": "BaseItem",
+ "x-ui": {
+  "programs": [
+   {
+    "ctor": true,
+    "prog": [
+     [
+      "hide",
+      "miniMode",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "listSize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUIPosition",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "viewUISize",
+      [
+       "lit",
+       true
+      ]
+     ],
+     [
+      "hide",
+      "locked",
+      [
+       "lit",
+       true
+      ]
+     ]
+    ]
+   },
+   {
+    "ctor": false,
+    "prog": [
+     [
+      "let",
+      "multiple",
+      [
+       "p",
+       "multipleAttributesChannel",
+       "bool"
+      ]
+     ],
+     [
+      "hide",
+      "@logicalChannels",
+      [
+       "not",
+       [
+        "id",
+        "multiple"
+       ]
+      ]
+     ],
+     [
+      "hide",
+      "channelType",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "defaultValue",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "highlightValue",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "killedBySWOP",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "invertOutput",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "fadeOrSnap",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "virtualMaster",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "physicalRange",
+      [
+       "id",
+       "multiple"
+      ]
+     ],
+     [
+      "hide",
+      "@outCurve",
+      [
+       "id",
+       "multiple"
+      ]
+     ]
+    ]
+   }
+  ],
+  "enums": {
+   "resolution": {
+    "8bits": "8bits",
+    "16bits": "16bits",
+    "Fine channel only": "fine"
+   },
+   "fadeOrSnap": {
+    "Fade": "fade",
+    "Snap": "snap"
+   }
+  }
+ }
 }

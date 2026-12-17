@@ -153,6 +153,7 @@ class Cls:
         self.itemDataType = None
         self.custom_short = None
         self.flags = {}        # member -> {savable,feedbackOnly}
+        self.ui = []           # programs that hide/show parameters in the editor (see ui_visibility.py)
         self.ctor_arg0 = None    # type of the first ctor parameter (a `var params` ctor does not take a nice name)
         self.ctor_defaults = {}  # ctor parameter -> literal default declared in the header
 
@@ -331,6 +332,10 @@ def parse_body(c, body, classes):
             for p in c.params:
                 if p['var'] == var and p['kind'] == 'enum':
                     opt = {'key': label if ok else None, 'data': data}
+                    if len(args) > 1:
+                        opt['data_raw'] = args[1].strip()
+                    if len(args) > 2 and args[2].strip() == 'false':
+                        opt['no_select'] = True    # addOption(key, data, false): does not become the default
                     if not ok:
                         opt['key_expr'] = args[0] if args else None
                     p.setdefault('options', []).append(opt)
@@ -366,6 +371,13 @@ def main():
     parse_ctors(files, classes)
     for c in classes.values():
         c.item_type = base_manager_item(c)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ui_visibility
+    for p in files:
+        if p.endswith('.cpp'):
+            for cn, progs in ui_visibility.extract(read(p)).items():
+                if cn in classes:
+                    classes[cn].ui += progs
     # factory defs: createDef<Cls>("menu", "TypeName"...)
     defs = collections.defaultdict(list)
     for p in files:

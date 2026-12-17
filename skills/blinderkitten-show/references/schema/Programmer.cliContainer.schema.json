@@ -93,6 +93,7 @@
           "Delete",
           "Set Another"
          ],
+         "default": "None",
          "description": "What kind of action do you wanna do ?"
         }
        }
@@ -148,6 +149,7 @@
           "Virtual fader column",
           "Virtual fader element"
          ],
+         "default": "None",
          "description": "What kind of object do you want to target"
         }
        }
@@ -203,6 +205,7 @@
           "Virtual fader column",
           "Virtual fader element"
          ],
+         "default": "None",
          "description": "second object type"
         }
        }

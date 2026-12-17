@@ -182,6 +182,7 @@
           "Chaser",
           "Perlin"
          ],
+         "default": "Drawed",
          "description": "Use a preset curve or draw it here ?"
         }
        }
@@ -206,7 +207,8 @@
           "Forward",
           "Backward",
           "Bounce"
-         ]
+         ],
+         "default": "Forward"
         }
        }
       }

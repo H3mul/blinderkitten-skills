@@ -9,7 +9,7 @@ Input: a manufacturer's DMX chart (mode, channel number, function, value ranges)
 - There are no gaps: a chart channel that does nothing (reserved, "speed", "reset") still needs an item so later channels keep their numbers. Give it a harmless channel type from the show (see below).
 - `/channelType` is a path into the show's `channelFamilies`: `bk.py channeltypes SHOW` lists the valid ones (`/color/channelTypes/red`). Map each chart function to an existing type; add a type to `channelFamilies` only when none fits (in the GUI or by cloning a type item). `lint` rejects unknown paths.
 - Sub-ranges on one channel (colour wheel, gobo wheel, mode/macro channels): either
-  1. **logical channels**: set `/multipleAttributesChannel=true` on the physical channel and add `logicalChannels` items, each with its own `/channelType`, `/dmxRange` `[lo, hi]` (DMX values) and optional `/physicalRange`; or
+  1. **logical channels**: set `/multipleAttributesChannel=true` on the physical channel and add `logicalChannels` items, each with its own `/channelType`, `/dmxRange` `[lo, hi]` (DMX values), `/fadeOrSnap`, `/defaultValue`, `/highlightValue` and optional `/physicalRange`. The UI **hides** `/channelType`, `/defaultValue`, `/highlightValue`, `/fadeOrSnap`, `/physicalRange`, `/invertOutput`, `/killedBySWOP`, `/virtualMaster` and the curve on the physical channel once it is multi-attribute, and `bk.py` refuses to set them there: put them on the logical channels; or
   2. keep one channel type and drive it by value (DMX/255 at the middle of the range), naming the slots with `presets` of the fixture type. Simpler, and what shows built by hand usually do.
 - `/defaultValue` and `/highlightValue` have an **enable toggle** and start disabled: a value is ignored unless the entry also has `"enabled": true`. `bk.py set` writes that automatically; raw JSON edits must too (`schema FixtureTypeChannel` marks them). `/defaultValue` (0..1) is the home value, e.g. 0.5 for pan/tilt centre, open-gobo for wheels; `/highlightValue` is the value used by Highlight. DMX value to 0..1 is `v/255` (`v/65535` for 16-bit).
 - `/fadeOrSnap` `Snap` for wheels, gobos, macros, shutter; `Fade` for dimmer, colour mixing, pan/tilt.
@@ -31,9 +31,9 @@ C='fixtureType/@Spot 7 (9ch)/channels'
 bk add "$SHOW" "$C" --set /channelType=/dimmer/channelTypes/intensity --set /dmxChannel=1 --set "/resolution=8bits" --set "/fadeOrSnap=Fade"
 bk add "$SHOW" "$C" --set /channelType=/position/channelTypes/pan --set /dmxChannel=2 --set "/resolution=16bits" --set "/fadeOrSnap=Fade" --set /defaultValue=0.5 --set '/physicalRange=[0.0, 540.0]'
 bk add "$SHOW" "$C" --set /channelType=/position/channelTypes/tilt --set /dmxChannel=4 --set "/resolution=16bits" --set "/fadeOrSnap=Fade" --set /defaultValue=0.5
-bk add "$SHOW" "$C" --set /channelType=/color/channelTypes/color --set /dmxChannel=6 --set "/resolution=8bits" --set "/fadeOrSnap=Snap" --set /multipleAttributesChannel=true
-bk add "$SHOW" "$C/@[3]/logicalChannels" --set /channelType=/color/channelTypes/color --set '/dmxRange=[0, 9]'
-bk add "$SHOW" "$C/@[3]/logicalChannels" --set /channelType=/color/channelTypes/color --set '/dmxRange=[10, 19]'
+bk add "$SHOW" "$C" --set /dmxChannel=6 --set "/resolution=8bits" --set /multipleAttributesChannel=true
+bk add "$SHOW" "$C/@[3]/logicalChannels" --set /channelType=/color/channelTypes/color --set '/dmxRange=[0, 9]' --set /fadeOrSnap=Snap
+bk add "$SHOW" "$C/@[3]/logicalChannels" --set /channelType=/color/channelTypes/color --set '/dmxRange=[10, 19]' --set /fadeOrSnap=Snap
 bk get "$SHOW" "$C/@[1]"
 ```
 
